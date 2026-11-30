@@ -1,0 +1,40 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Suite e sintassi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Il backend gira su Apps Script, dove un errore di sintassi lo scopri
+      # solo incollandolo. Qui basta provare a compilarlo.
+      - name: Sintassi di Codice.gs
+        run: |
+          node -e "
+            const src = require('fs').readFileSync('Codice.gs', 'utf8');
+            try { new Function(src); console.log('Codice.gs: sintassi ok'); }
+            catch (e) { console.error('Codice.gs:', e.message); process.exit(1); }
+          "
+
+      # Playwright vive solo qui: quello che viene pubblicato restano
+      # index.html, style.css e gli asset, senza nessun passo di build.
+      - name: Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Suite
+        run: node .github/run-tests.mjs
