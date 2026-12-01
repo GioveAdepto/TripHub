@@ -13,11 +13,22 @@ gli altri, e si lavora sugli stessi dati.
 **▶️ [Provala](https://gioveadepto.github.io/TripHub/?demo)** — la demo gira
 interamente nel browser con dati inventati, non serve nessun codice.
 
-<!-- Aggiungi due o tre schermate qui: valgono più di mille parole.
-     Mettile in una cartella docs/ e scommenta:
-![Il programma del viaggio](docs/cosedafare.png)
-![Saldi e conguaglio](docs/saldi.png)
--->
+![Il programma del viaggio, con l'avviso sulle attività che si sovrappongono](docs/programma.png)
+
+> Il programma, giorno per giorno. L'avviso in rosso segnala due attività che si
+> accavallano: il suggeritore lo evita da sé, ma una data messa a mano no.
+
+![Il suggeritore propone tre giorni con l'orario e il perché](docs/suggerimento.png)
+
+> «Quando farla?» incrocia gli orari dei voli scelti, i buchi liberi della
+> giornata, quanto è già carico quel giorno e la fascia oraria preferita. Ogni
+> proposta porta con sé il motivo.
+
+![Saldi e conguaglio semplificato](docs/saldi.png)
+
+> Quanto costa il viaggio, quanto è già uscito di tasca, e il numero minimo di
+> bonifici per pareggiare. L'alloggio da € 940 è prenotato ma non ancora pagato:
+> sta nel preventivo e resta fuori dai saldi.
 
 ---
 
@@ -221,6 +232,10 @@ python -m http.server 8000
   la rete passa da `api()`, quindi la modalità demo è un intercettore su
   quell'unica funzione. Serve anche per sviluppare senza toccare il foglio vero.
 - `http://localhost:8000/test.html` — i test.
+
+Le schermate del README si rifanno con
+[`scripts/screenshots.mjs`](scripts/screenshots.mjs): gira sulla demo, quindi
+basta rilanciarlo quando l'interfaccia cambia invece di ritagliare a mano.
 
 In CI girano da soli a ogni push e su ogni pull request
 ([`.github/workflows/test.yml`](.github/workflows/test.yml)): un server statico
