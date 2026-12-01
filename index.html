@@ -24,6 +24,225 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- ============================================================
+     SPRITE DELLE ICONE
+     Un'unica famiglia disegnata a tratto: viewBox 24x24, nessun
+     riempimento, stroke su currentColor. Così ogni icona prende il
+     colore del contesto in cui sta (inchiostro, timbro, rosso, verde)
+     invece di portarsi dietro il proprio, come facevano le emoji.
+     Si usano con ico('nome'); lo sprite è inline, quindi niente
+     richieste di rete e niente dipendenze.
+     ============================================================ -->
+<svg style="display:none" aria-hidden="true" focusable="false"><defs>
+
+<!-- ---- sezioni ---- -->
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5a13 13 0 0 1 0 17 13 13 0 0 1 0-17z"/></symbol>
+<symbol id="i-thermometer" viewBox="0 0 24 24"><path d="M14 14.8V5.6a2.4 2.4 0 0 0-4.8 0v9.2a4.2 4.2 0 1 0 4.8 0z"/><path d="M11.6 9.4v6"/></symbol>
+<symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M20.2 11.4 11.6 20a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.5 8.6a1.7 1.7 0 0 1-2.5-2.4l7.9-8"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.6 3.5v6L4.4 18a2 2 0 0 0 1.7 3h11.8a2 2 0 0 0 1.7-3l-5.2-8.5v-6"/><path d="M8.4 3.5h7.2"/><path d="M7.2 14.4h9.6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24">
+  <path d="M9 4.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2"/>
+  <rect x="9" y="3" width="6" height="3.5" rx="1.2"/><path d="M8.5 11.5h7M8.5 15.5h4.5"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24">
+  <circle cx="9.5" cy="8" r="3.2"/><path d="M3.8 20c0-3.1 2.6-5.2 5.7-5.2s5.7 2.1 5.7 5.2"/>
+  <path d="M16.5 5.4a3.2 3.2 0 0 1 0 5.2"/><path d="M18 15.2c1.9.7 3.2 2.5 3.2 4.8"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24">
+  <path d="M10.5 3.5a1.5 1.5 0 0 1 3 0v5.2l7 4v2.1l-7-2.1v4.1l2.1 1.6v1.6L12 18.9l-3.6 1.1v-1.6l2.1-1.6v-4.1l-7 2.1v-2.1l7-4z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24">
+  <path d="M3.5 10.8 12 4l8.5 6.8"/>
+  <path d="M5.8 9.8V19a1.5 1.5 0 0 0 1.5 1.5h9.4a1.5 1.5 0 0 0 1.5-1.5V9.8"/>
+  <path d="M9.8 20.5v-5.2h4.4v5.2"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24">
+  <path d="M19 8.5V7a1.8 1.8 0 0 0-1.8-1.8H5.5A1.8 1.8 0 0 0 3.7 7v10a1.8 1.8 0 0 0 1.8 1.8h11.7A1.8 1.8 0 0 0 19 17v-1.5"/>
+  <path d="M20.3 8.5h-4a2.5 2.5 0 0 0 0 7h4a.8.8 0 0 0 .8-.8V9.3a.8.8 0 0 0-.8-.8z"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24">
+  <rect x="3.5" y="5.5" width="17" height="15.5" rx="2"/>
+  <path d="M3.5 10.2h17M8.2 3.2v4.2M15.8 3.2v4.2"/></symbol>
+<symbol id="i-suitcase" viewBox="0 0 24 24">
+  <rect x="3" y="7.8" width="18" height="12.7" rx="2"/>
+  <path d="M8.8 7.8V5.6a1.6 1.6 0 0 1 1.6-1.6h3.2a1.6 1.6 0 0 1 1.6 1.6v2.2"/><path d="M3 13.5h18"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24">
+  <path d="M7 3.8h2.6l1.6 4-2 1.4a12 12 0 0 0 5.6 5.6l1.4-2 4 1.6v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 5 6a2 2 0 0 1 2-2.2z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.9v.01"/></symbol>
+
+<!-- ---- azioni ---- -->
+<symbol id="i-pencil" viewBox="0 0 24 24">
+  <path d="M4 20h4.1L19.9 8.2a2.2 2.2 0 1 0-3.1-3.1L5 16.9z"/><path d="M15.3 6.6l3.1 3.1"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24">
+  <path d="M4.5 7h15"/><path d="M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/>
+  <path d="M6.5 7l.9 12.6a1.6 1.6 0 0 0 1.6 1.5h6a1.6 1.6 0 0 0 1.6-1.5L17.5 7"/>
+  <path d="M10.3 11v6M13.7 11v6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24">
+  <rect x="8.5" y="8.5" width="12" height="12" rx="2"/>
+  <path d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24">
+  <path d="M10.2 13.8a4.2 4.2 0 0 0 6 0l2.6-2.6a4.2 4.2 0 1 0-6-6l-1.3 1.3"/>
+  <path d="M13.8 10.2a4.2 4.2 0 0 0-6 0l-2.6 2.6a4.2 4.2 0 1 0 6 6l1.3-1.3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24">
+  <path d="M12 21.2s6.6-6.1 6.6-10.7a6.6 6.6 0 1 0-13.2 0C5.4 15.1 12 21.2 12 21.2z"/>
+  <circle cx="12" cy="10.3" r="2.5"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24">
+  <path d="M11.2 3.5 13 8.4l4.9 1.8-4.9 1.8-1.8 4.9-1.8-4.9L4.5 10.2 9.4 8.4z"/>
+  <path d="M18.2 15.2l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+<symbol id="i-calendar-plus" viewBox="0 0 24 24">
+  <path d="M20.5 12.6V7.5a2 2 0 0 0-2-2h-13a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h7.1"/>
+  <path d="M3.5 10.2h17M8.2 3.2v4.2M15.8 3.2v4.2"/><path d="M17.6 15.2v6M14.6 18.2h6"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24">
+  <path d="M4 10.5h10.8a5.2 5.2 0 0 1 0 10.4H9.2"/><path d="M8 6.2 3.7 10.5 8 14.8"/></symbol>
+<symbol id="i-comment" viewBox="0 0 24 24">
+  <path d="M4 6A1.8 1.8 0 0 1 5.8 4.2h12.4A1.8 1.8 0 0 1 20 6v8.6a1.8 1.8 0 0 1-1.8 1.8H9.4L4 20.5z"/></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24">
+  <path d="M7 9.5V4.2h10v5.3"/>
+  <path d="M7 17.5H5.2a1.8 1.8 0 0 1-1.8-1.8v-4.4a1.8 1.8 0 0 1 1.8-1.8h13.6a1.8 1.8 0 0 1 1.8 1.8v4.4a1.8 1.8 0 0 1-1.8 1.8H17"/>
+  <rect x="7" y="14.5" width="10" height="5.8" rx="1"/></symbol>
+<symbol id="i-merge" viewBox="0 0 24 24">
+  <path d="M8.5 4.8 5 8.3l3.5 3.5"/><path d="M5 8.3h13.5"/>
+  <path d="M15.5 19.2 19 15.7l-3.5-3.5"/><path d="M19 15.7H5.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.6 9.8 17.4 19 6.6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24">
+  <path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><path d="M20.5 4.5v5.2h-5.2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24">
+  <circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.6 15.6 20.4 20.4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24">
+  <path d="M12 4 21 19.6H3z"/><path d="M12 10.2v4.6M12 17.4v.01"/></symbol>
+
+<!-- ---- etichette e stati ---- -->
+<symbol id="i-bulb" viewBox="0 0 24 24">
+  <path d="M9.2 18.2h5.6M10.2 21h3.6"/>
+  <path d="M8.4 14a5.6 5.6 0 1 1 7.2 0c-.9 1-1.2 1.9-1.2 2.6H9.6c0-.7-.3-1.6-1.2-2.6z"/></symbol>
+<symbol id="i-pushpin" viewBox="0 0 24 24">
+  <path d="M12 16.5V21"/><path d="M8 3.5h8l-1.1 5 2.6 2.7v2.3H6.5v-2.3L9.1 8.5z"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24">
+  <path d="M5.5 3.5h13v17.2l-2.2-1.5-2.1 1.5-2.2-1.5-2.1 1.5-2.2-1.5-2.2 1.5z"/>
+  <path d="M9 8.2h6M9 12.2h6"/></symbol>
+<symbol id="i-idcard" viewBox="0 0 24 24">
+  <rect x="2.8" y="5" width="18.4" height="14" rx="2"/><circle cx="8.6" cy="11" r="2.2"/>
+  <path d="M5.4 16.4c0-1.7 1.4-2.8 3.2-2.8s3.2 1.1 3.2 2.8"/><path d="M14.6 10h4M14.6 13.5h4"/></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24">
+  <path d="M3.5 20V9.5"/><path d="M3.5 14.5h17V20"/>
+  <path d="M20.5 14.5v-2.2a2 2 0 0 0-2-2h-8.3v4.2"/><circle cx="7" cy="11.8" r="1.9"/></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24">
+  <path d="M7 3.8h10M7 20.2h10"/>
+  <path d="M8.2 3.8v3.1c0 2 3.8 3.9 3.8 5.1 0-1.2 3.8-3.1 3.8-5.1V3.8"/>
+  <path d="M8.2 20.2v-3.1c0-2 3.8-3.9 3.8-5.1 0 1.2 3.8 3.1 3.8 5.1v3.1"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24">
+  <rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 7 12 13l8.4-6"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.6l-1.9 4.9-4.9 1.9 1.9-4.9z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24">
+  <path d="M12 4v11.2"/><path d="M7.6 10.8 12 15.2l4.4-4.4"/><path d="M4.5 19.5h15"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24">
+  <path d="M12 15.2V4"/><path d="M7.6 8.4 12 4l4.4 4.4"/><path d="M4.5 19.5h15"/></symbol>
+<symbol id="i-takeoff" viewBox="0 0 24 24">
+  <path d="M3.5 20.5h17"/><path d="M6 16.5 18.5 5.5"/><path d="M13.3 5.5h5.2v5.2"/></symbol>
+<symbol id="i-landing" viewBox="0 0 24 24">
+  <path d="M3.5 20.5h17"/><path d="M6 5.5 18.5 16.5"/><path d="M18.5 11.3v5.2h-5.2"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24">
+  <circle cx="16.2" cy="7.8" r="4.4"/><path d="M13.1 10.9 3.9 20.1"/>
+  <path d="M6.6 17.4l2.3 2.3M9.2 14.8l2.3 2.3"/></symbol>
+<symbol id="i-mobile" viewBox="0 0 24 24">
+  <rect x="7" y="2.8" width="10" height="18.4" rx="2.2"/><path d="M10.6 5.6h2.8"/>
+  <path d="M12 18.4v.01"/></symbol>
+
+<!-- ---- tipi di attività ---- -->
+<symbol id="i-building" viewBox="0 0 24 24">
+  <path d="M3 20.5h18"/><path d="M4.5 20.5V10.2h15v10.3"/><path d="M3 10.2 12 4.2l9 6"/>
+  <path d="M8 20.5v-6.2M12 20.5v-6.2M16 20.5v-6.2"/></symbol>
+<symbol id="i-utensils" viewBox="0 0 24 24">
+  <path d="M7 3.5v17"/><path d="M4.4 3.5v4.3a2.6 2.6 0 0 0 5.2 0V3.5"/>
+  <path d="M17 20.5v-8c-1.5 0-2.4-1.2-2.4-3.3 0-3.3 1.4-5.7 2.4-5.7z"/></symbol>
+<symbol id="i-glass" viewBox="0 0 24 24">
+  <path d="M4.6 4.6h14.8L12 12.7z"/><path d="M12 12.7v6.1"/><path d="M8.4 20.4h7.2"/></symbol>
+<symbol id="i-waves" viewBox="0 0 24 24">
+  <path d="M3 8.5c1.9-1.6 3.8-1.6 5.7 0s3.8 1.6 5.7 0 3.8-1.6 5.7 0"/>
+  <path d="M3 13.5c1.9-1.6 3.8-1.6 5.7 0s3.8 1.6 5.7 0 3.8-1.6 5.7 0"/>
+  <path d="M3 18.5c1.9-1.6 3.8-1.6 5.7 0s3.8 1.6 5.7 0 3.8-1.6 5.7 0"/></symbol>
+<symbol id="i-mountain" viewBox="0 0 24 24">
+  <path d="M2.5 19.5 9.2 7.5l4.2 7.1 2.5-3.9 5.6 8.8z"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24">
+  <path d="M12 21v-3.4"/><path d="M12 3.2 6.4 11h3.2L6 17.6h12L14.4 11h3.2z"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24">
+  <rect x="4" y="4.2" width="16" height="13" rx="2"/>
+  <path d="M4 11h16M8 4.2v6.8M16 4.2v6.8"/>
+  <circle cx="8" cy="19.5" r="1.5"/><circle cx="16" cy="19.5" r="1.5"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24">
+  <circle cx="13.2" cy="4.6" r="1.9"/><path d="M13.8 8.2 11 12.8l2.8 2.2.9 5.8"/>
+  <path d="M11 12.8 7.8 14.4"/><path d="M15.8 10.4l2.6 1.7"/><path d="M13.8 15 11 20.4"/></symbol>
+<symbol id="i-basket" viewBox="0 0 24 24">
+  <path d="M4 9.2h16l-1.5 10.4a1.8 1.8 0 0 1-1.8 1.6H7.3a1.8 1.8 0 0 1-1.8-1.6z"/>
+  <path d="M8.6 9.2 11.2 3.4M15.4 9.2 12.8 3.4"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24">
+  <path d="M3.5 9.2V7a1.5 1.5 0 0 1 1.5-1.5h14A1.5 1.5 0 0 1 20.5 7v2.2a1.8 1.8 0 0 0 0 5.6V17a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17v-2.2a1.8 1.8 0 0 0 0-5.6z"/>
+  <path d="M12 8v1.4M12 11.3v1.4M12 14.6v1.4"/></symbol>
+<symbol id="i-spa" viewBox="0 0 24 24">
+  <path d="M12 20.6c0-6 3.8-9.6 8.6-10.2 0 6-3.8 9.6-8.6 10.2z"/>
+  <path d="M12 20.6c0-6-3.8-9.6-8.6-10.2 0 6 3.8 9.6 8.6 10.2z"/></symbol>
+<symbol id="i-ball" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="8.5"/><path d="M9.3 11.3 12 9.3l2.7 2-1 3.2h-3.4z"/>
+  <path d="M12 9.3V3.6M9.3 11.3 3.9 9.6M14.7 11.3l5.4-1.7M10.3 14.5 7 19.4M13.7 14.5l3.3 4.9"/></symbol>
+<symbol id="i-parachute" viewBox="0 0 24 24">
+  <path d="M2.6 12.4a9.4 9.4 0 0 1 18.8 0"/><path d="M2.6 12.4 12 19.2l9.4-6.8"/>
+  <path d="M8.8 12.4 12 19.2l3.2-6.8"/><path d="M12 19.2v2.4"/></symbol>
+
+<!-- ---- valigia ---- -->
+<symbol id="i-shirt" viewBox="0 0 24 24">
+  <path d="M8.8 3.8 4.2 6l1.6 4.2 2.2-1v11h8V9.2l2.2 1L19.8 6l-4.6-2.2z"/>
+  <path d="M8.8 3.8a3.2 3.2 0 0 0 6.4 0"/></symbol>
+<symbol id="i-backpack" viewBox="0 0 24 24">
+  <path d="M6.8 9.5a5.2 5.2 0 0 1 10.4 0v9.8a1.7 1.7 0 0 1-1.7 1.7H8.5a1.7 1.7 0 0 1-1.7-1.7z"/>
+  <path d="M9.6 9.5V6.6a2.4 2.4 0 0 1 4.8 0v2.9"/><path d="M9.2 15h5.6"/></symbol>
+<symbol id="i-tool" viewBox="0 0 24 24">
+  <path d="M15.5 3.8a4.8 4.8 0 0 0-4 7.3L4.2 18.4a1.7 1.7 0 0 0 2.4 2.4l7.3-7.3a4.8 4.8 0 0 0 5.9-6.3l-2.7 2.7-2.4-.6-.6-2.4z"/></symbol>
+<symbol id="i-child" viewBox="0 0 24 24">
+  <circle cx="12" cy="5.6" r="2.4"/><path d="M12 8v6.4"/><path d="M7.8 11h8.4"/>
+  <path d="M9.2 20.8 12 14.4l2.8 6.4"/></symbol>
+<symbol id="i-pot" viewBox="0 0 24 24">
+  <path d="M4.4 10h15.2v6.4a3.2 3.2 0 0 1-3.2 3.2H7.6a3.2 3.2 0 0 1-3.2-3.2z"/>
+  <path d="M3 12h1.4M19.6 12H21"/><path d="M9.2 7V4.6M12 7V4.6M14.8 7V4.6"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24">
+  <path d="M9 3.6v5M15 3.6v5"/><path d="M6.6 8.6h10.8v2.2a5.4 5.4 0 0 1-10.8 0z"/>
+  <path d="M12 16.2v4.4"/></symbol>
+<symbol id="i-pill" viewBox="0 0 24 24">
+  <path d="M13.3 4.6a4.7 4.7 0 0 1 6.6 6.6l-8.5 8.5a4.7 4.7 0 0 1-6.6-6.6z"/>
+  <path d="M9 8.9 15.7 15.5"/></symbol>
+<symbol id="i-bottle" viewBox="0 0 24 24">
+  <path d="M10 3.6h4v2.8h-4z"/>
+  <path d="M9 6.4h6l1.2 2.8v10.2a1.6 1.6 0 0 1-1.6 1.6H9.4a1.6 1.6 0 0 1-1.6-1.6V9.2z"/>
+  <path d="M7.8 13h8.4"/></symbol>
+<symbol id="i-headphones" viewBox="0 0 24 24">
+  <path d="M4.6 14.5v-2.2a7.4 7.4 0 0 1 14.8 0v2.2"/>
+  <rect x="3" y="14" width="4.2" height="6.4" rx="2"/><rect x="16.8" y="14" width="4.2" height="6.4" rx="2"/></symbol>
+<symbol id="i-shoe" viewBox="0 0 24 24">
+  <path d="M3.4 17h13.2c2.2 0 4 .9 4 2.6H3.4z"/>
+  <path d="M3.4 17v-5.4l3.2-1 2 2.6 3.2-1 1.6 2.2 3.2.5"/></symbol>
+<symbol id="i-laptop" viewBox="0 0 24 24">
+  <rect x="4.6" y="5" width="14.8" height="10" rx="1.6"/><path d="M2.6 18.6h18.8"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24">
+  <path d="M3.4 7.6 12 3.4l8.6 4.2v8.8L12 20.6l-8.6-4.2z"/>
+  <path d="M3.4 7.6 12 11.8l8.6-4.2"/><path d="M12 11.8v8.8"/></symbol>
+
+<!-- ---- contatti ---- -->
+<symbol id="i-siren" viewBox="0 0 24 24">
+  <path d="M6.8 17v-3.4a5.2 5.2 0 0 1 10.4 0V17"/>
+  <rect x="4" y="17" width="16" height="3.4" rx="1.2"/>
+  <path d="M12 4v2.6M5.8 6.6l1.8 1.8M18.2 6.6l-1.8 1.8"/></symbol>
+<symbol id="i-hospital" viewBox="0 0 24 24">
+  <rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24">
+  <path d="M4 15.5 5.6 10a2 2 0 0 1 1.9-1.4h9a2 2 0 0 1 1.9 1.4l1.6 5.5"/>
+  <path d="M3.5 15.5h17v3.2a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1v-.8H7.1v.8a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1z"/>
+  <path d="M6.6 17.3h.01M17.4 17.3h.01"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24">
+  <path d="M12 3.4 4.8 6.2v6c0 4.4 3 7.6 7.2 9 4.2-1.4 7.2-4.6 7.2-9v-6z"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24">
+  <path d="M3 20.5h18"/><path d="M3.6 9.6 12 4.2l8.4 5.4"/>
+  <path d="M5.4 9.6v10.9M9.8 9.6v10.9M14.2 9.6v10.9M18.6 9.6v10.9"/></symbol>
+
+</defs></svg>
 <a href="#app" class="skip-link">Vai al contenuto</a>
 
 <!-- ============ TOPBAR ============ -->
@@ -40,7 +259,7 @@
     <div class="d-flex align-items-center gap-2">
       <span class="role-badge" id="roleBadge" style="display:none"></span>
       <button class="btn btn-sm btn-ghost" id="refreshBtn" onclick="refetchCurrent(true)"
-        title="Ricarica i dati dal foglio" aria-label="Aggiorna" style="display:none">⟳</button>
+        title="Ricarica i dati dal foglio" aria-label="Aggiorna" style="display:none"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
       <span class="mono d-none d-sm-inline" id="syncState" role="status" aria-live="polite">pronto</span>
       <span class="mono d-none d-md-inline" id="buildTag" style="opacity:.45" title="versione">v4.0</span>
       <div class="dropdown">
@@ -52,7 +271,7 @@
   </div>
 </div>
 
-<div class="demobar" id="demobar">🧪 <strong>Demo</strong> — dati inventati, puoi modificare tutto:
+<div class="demobar" id="demobar"><svg class="ico" aria-hidden="true"><use href="#i-flask"/></svg> <strong>Demo</strong> — dati inventati, puoi modificare tutto:
   le modifiche restano nel browser e spariscono ricaricando la pagina</div>
 <!-- ============ APP ROOT ============ -->
 <main id="app" class="container py-4"></main>
@@ -528,6 +747,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // per stringhe dentro attributi onclick='...' : niente apici, backslash, tag
 const jsArg = s => String(s ?? '').replace(/[\\'"<>&]/g,'');
+/* Un'icona dallo sprite in cima alla pagina. Disegnate a tratto su
+   currentColor, quindi prendono il colore del testo in cui stanno
+   invece di portarsi dietro il proprio come facevano le emoji. */
+const ico = (nome, cls) => `<svg class="ico${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${nome}"/></svg>`;
 const eur = n => '€ ' + (Number(n) || 0).toLocaleString('it-IT', {minimumFractionDigits:2, maximumFractionDigits:2});
 const num = n => Number(String(n).replace(/[^\d.-]/g,'')) || 0;
 
@@ -621,7 +844,7 @@ function spinner(msg){
 function renderError(titolo, dettaglio, retryFn){
   $('#app').innerHTML = `
     <div class="sheet empty" style="max-width:480px;margin:8vh auto">
-      <div class="big">⚠️ ${esc(titolo)}</div>
+      <div class="big">${ico('alert')} ${esc(titolo)}</div>
       <div class="mono mb-3" style="font-size:.78rem;color:var(--muted)">${esc(dettaglio||'')}</div>
       <button class="btn btn-stamp" id="retryBtn">Riprova</button>
     </div>`;
@@ -750,14 +973,14 @@ function buildTopMenu(){
   const admin = isAdmin();
   const inViaggio = !!CURRENT_TRIP;
   ul.innerHTML = `
-    ${inViaggio?`<li><button class="dropdown-item" onclick="exportICS()">🗓 Aggiungi al calendario (.ics)</button></li>
+    ${inViaggio?`<li><button class="dropdown-item" onclick="exportICS()">${ico('calendar')} Aggiungi al calendario (.ics)</button></li>
     <li><hr class="dropdown-divider"></li>`:''}
-    ${admin?`<li><button class="dropdown-item" onclick="openRubrica()">👤 Rubrica viaggiatori</button></li>
+    ${admin?`<li><button class="dropdown-item" onclick="openRubrica()">${ico('users')} Rubrica viaggiatori</button></li>
     <li><hr class="dropdown-divider"></li>
-    <li><button class="dropdown-item" onclick="doExport()">⬇︎ Esporta backup (JSON)</button></li>
-    <li><button class="dropdown-item" onclick="document.getElementById('importFile').click()">⬆︎ Importa backup…</button></li>
+    <li><button class="dropdown-item" onclick="doExport()">${ico('download')} Esporta backup (JSON)</button></li>
+    <li><button class="dropdown-item" onclick="document.getElementById('importFile').click()">${ico('upload')} Importa backup…</button></li>
     <li><hr class="dropdown-divider"></li>`:''}
-    <li><button class="dropdown-item" onclick="startTour()">🧭 Visita guidata</button></li>
+    <li><button class="dropdown-item" onclick="startTour()">${ico('compass')} Visita guidata</button></li>
     <li><hr class="dropdown-divider"></li>
     <li><button class="dropdown-item text-danger" onclick="logout()">Esci</button></li>`;
 }
@@ -918,7 +1141,7 @@ function paintHome(trips){
 
   const search = trips.length>3 ? `
     <input class="form-control form-control-sm search-box" id="tripSearch" type="search"
-      placeholder="🔎 cerca viaggio…  (premi /)" aria-label="Cerca tra i viaggi"
+      placeholder="cerca viaggio…  (premi /)" aria-label="Cerca tra i viaggi"
       oninput="filterTrips(this.value)">` : '';
 
   $('#app').innerHTML = `
@@ -959,15 +1182,15 @@ function filterTrips(q){
    ============================================================ */
 // [chiave, etichetta estesa, icona, etichetta corta, gruppo, in barra inferiore]
 const SECTIONS = [
-  ['riepilogo',   'Riepilogo',        '📋','Riepilogo','Il viaggio',   true ],
-  ['partecipanti','Partecipanti',     '👥','Persone',  'Il viaggio',   false],
-  ['voli',        'Voli',             '✈️','Voli',     'Prenotazioni', true ],
-  ['alloggi',     'Alloggi',          '🏠','Alloggi',  'Prenotazioni', true ],
-  ['spese',       'Budget & Spese',   '💶','Budget',   'Prenotazioni', false],
-  ['cosedafare',  'Cose da fare',     '📅','Da fare',  'Sul posto',    true ],
-  ['cosaportare', 'Cosa portare',     '🧳','Valigia',  'Sul posto',    false],
-  ['contatti',    'Contatti',         '☎️','Contatti', 'Sul posto',    false],
-  ['info',        'Info destinazione','ℹ️','Info',     'Sul posto',    false],
+  ['riepilogo',   'Riepilogo',        'clipboard','Riepilogo','Il viaggio',   true ],
+  ['partecipanti','Partecipanti',     'users',    'Persone',  'Il viaggio',   false],
+  ['voli',        'Voli',             'plane',    'Voli',     'Prenotazioni', true ],
+  ['alloggi',     'Alloggi',          'home',     'Alloggi',  'Prenotazioni', true ],
+  ['spese',       'Budget & Spese',   'wallet',   'Budget',   'Prenotazioni', false],
+  ['cosedafare',  'Cose da fare',     'calendar', 'Da fare',  'Sul posto',    true ],
+  ['cosaportare', 'Cosa portare',     'suitcase', 'Valigia',  'Sul posto',    false],
+  ['contatti',    'Contatti',         'phone',    'Contatti', 'Sul posto',    false],
+  ['info',        'Info destinazione','info',     'Info',     'Sul posto',    false],
 ];
 const NAV_GROUPS = ['Il viaggio','Prenotazioni','Sul posto'];
 const PRIMARY_SECTIONS = SECTIONS.filter(x=>x[5]).map(x=>x[0]);
@@ -1065,7 +1288,7 @@ function tabsHtml(section){
     const dot   = b.warn ? `<span class="tab-dot" title="niente di scelto"></span>` : '';
     const on = k===section;
     return `<a href="#/viaggio/${jsArg(id)}/${k}" data-tab="${k}" class="${on?'active':''}"
-      ${on?'aria-current="page"':''} title="${esc(label)}"><span class="t-ico" aria-hidden="true">${icona}</span><span class="t-full">${esc(label)}</span><span class="t-short">${esc(corta)}</span>${badge}${dot}</a>`;
+      ${on?'aria-current="page"':''} title="${esc(label)}"><span class="t-ico">${ico(icona)}</span><span class="t-full">${esc(label)}</span><span class="t-short">${esc(corta)}</span>${badge}${dot}</a>`;
   }).join('');
 }
 
@@ -1081,7 +1304,7 @@ function sideNavHtml(section){
         const on = k===section;
         return `<a href="#/viaggio/${jsArg(id)}/${k}" data-tab="${k}" class="${on?'active':''}"
           ${on?'aria-current="page"':''}>
-          <span class="t-ico" aria-hidden="true">${icona}</span>
+          <span class="t-ico">${ico(icona)}</span>
           <span class="sn-label">${esc(label)}</span>
           ${b.n?`<span class="tab-badge">${esc(b.n)}</span>`:''}
           ${b.warn?`<span class="tab-dot" title="niente di scelto"></span>`:''}</a>`;
@@ -1099,7 +1322,7 @@ function bottomNavHtml(section){
     const on = k===section;
     return `<a href="#/viaggio/${jsArg(id)}/${k}" data-tab="${k}" class="${on?'active':''}"
       ${on?'aria-current="page"':''} title="${esc(label)}">
-      <span class="t-ico" aria-hidden="true">${icona}</span><span>${esc(corta)}</span>
+      <span class="t-ico">${ico(icona)}</span><span>${esc(corta)}</span>
       ${b.n?`<span class="tab-badge">${esc(b.n)}</span>`:''}
       ${b.warn?`<span class="tab-dot"></span>`:''}</a>`;
   }).join('');
@@ -1108,7 +1331,7 @@ function bottomNavHtml(section){
   const on = !PRIMARY_SECTIONS.includes(section);
   return items + `<button type="button" id="navMore" class="${on?'active':''}"
     onclick="openNavSheet()" aria-haspopup="true" aria-expanded="false">
-    <span class="t-ico" aria-hidden="true">☰</span><span>Altro</span>
+    <span class="t-ico">${ico('menu')}</span><span>Altro</span>
     ${attesa?`<span class="tab-dot"></span>`:''}</button>`;
 }
 
@@ -1122,7 +1345,7 @@ function navSheetHtml(section){
         const on = k===section;
         return `<a href="#/viaggio/${jsArg(id)}/${k}" data-tab="${k}" class="${on?'active':''}"
           onclick="closeNavSheet()">
-          <span class="t-ico" aria-hidden="true">${icona}</span>
+          <span class="t-ico">${ico(icona)}</span>
           <span class="flex-grow-1">${esc(label)}</span>
           ${b.n?`<span class="tab-badge">${esc(b.n)}</span>`:''}
           ${b.warn?`<span class="tab-dot"></span>`:''}</a>`;
@@ -1161,7 +1384,7 @@ function tripCountdown(t){
   }
   if(a && b && a<=oggi && oggi<=b){
     const g = nightsBetween(oggi, b);
-    return g===0 ? '🎒 ultimo giorno' : `🌴 in viaggio · ancora ${g} giorn${g===1?'o':'i'}`;
+    return g===0 ? 'ultimo giorno' : `in viaggio · ancora ${g} giorn${g===1?'o':'i'}`;
   }
   return '';
 }
@@ -1183,18 +1406,18 @@ function renderTripShell(section){
         <h1 style="font-size:1.9rem;margin:0">${esc(trip.destinazione||trip.nome)}</h1>
         <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
           <button class="quick-chip mono" onclick="editTrip(CURRENT_TRIP)" title="modifica le date">
-            ${trip.data_inizio?toITDate(trip.data_inizio):'?'} → ${trip.data_fine?toITDate(trip.data_fine):'?'} ✎</button>
+            ${trip.data_inizio?toITDate(trip.data_inizio):'?'} → ${trip.data_fine?toITDate(trip.data_fine):'?'} ${ico('pencil')}</button>
           <span class="chip${st.cls==='done'?' pick':''}">${esc(st.txt)}</span>
           ${tripDatesChip(CURRENT_DATA)}
           ${cd?`<span class="chip" style="background:#fdf1ea;color:var(--stamp)">${esc(cd)}</span>`:''}
         </div>
         ${isAdmin()&&trip.codice?`<div class="mt-2 d-flex align-items-center gap-2 flex-wrap">
           ${codeChip('accesso', trip.codice, 'codice per far entrare i partecipanti')}
-          <button class="quick-chip" onclick="inviteTrip()">✉︎ invita</button>
+          <button class="quick-chip" onclick="inviteTrip()">${ico('mail')} invita</button>
         </div>`:''}
       </div>
       <div class="d-flex gap-2 flex-wrap">
-        <button class="btn btn-ghost btn-sm" onclick="printDossier()" title="crea un PDF del viaggio">🖨 PDF</button>
+        <button class="btn btn-ghost btn-sm" onclick="printDossier()" title="crea un PDF del viaggio">${ico('printer')} PDF</button>
         <button class="btn btn-ghost btn-sm" onclick="editTrip(CURRENT_TRIP)">Modifica viaggio</button>
         ${isAdmin()?`<button class="btn btn-ghost btn-sm" style="color:var(--danger);border-color:#e0b3a8" onclick="delTrip()">Elimina</button>`:''}
       </div>
@@ -1306,7 +1529,7 @@ function tripDatesBanner(d){
   const t = (d.Viaggi||[])[0] || {};
   return `<div class="sheet p-2 px-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2"
       style="border-color:#e0a98f;background:#fdf1ea">
-    <div style="font-size:.85rem">📅 Il viaggio è segnato
+    <div style="font-size:.85rem">${ico('calendar')} Il viaggio è segnato
       <span class="mono">${toITDate(t.data_inizio)||'?'} → ${toITDate(t.data_fine)||'?'}</span>,
       ma ${esc(s.src)} dicono <strong class="mono">${toITDate(s.start)} → ${toITDate(s.end)}</strong></div>
     <button class="btn btn-stamp btn-sm" onclick="alignTripDates('${jsArg(s.start)}','${jsArg(s.end)}')">Allinea le date</button>
@@ -1604,28 +1827,28 @@ function checklistBox(d){
   const gruppi = voliGroups(d.Voli||[]);
   const kVoli = Object.keys(gruppi);
   if(kVoli.length && !kVoli.some(k=>groupChosen(gruppi[k])))
-    add(true, '✈️', `${kVoli.length} opzion${kVoli.length===1?'e':'i'} di volo, nessuna scelta`, 'voli', 'scegli');
+    add(true, 'plane', `${kVoli.length} opzion${kVoli.length===1?'e':'i'} di volo, nessuna scelta`, 'voli', 'scegli');
   const alg = d.Alloggi||[];
   if(alg.length && !alg.some(a=>truthy(a.scelto)))
-    add(true, '🏠', `${alg.length} opzion${alg.length===1?'e':'i'} di alloggio, nessuna scelta`, 'alloggi', 'scegli');
+    add(true, 'home', `${alg.length} opzion${alg.length===1?'e':'i'} di alloggio, nessuna scelta`, 'alloggi', 'scegli');
 
   const gaps = alloggiGaps(d);
   if(gaps.length && alg.some(a=>truthy(a.scelto)))
-    add(true, '🛏', `notti senza alloggio: ${gapsText(gaps)}`, 'alloggi', 'sistema');
+    add(true, 'bed', `notti senza alloggio: ${gapsText(gaps)}`, 'alloggi', 'sistema');
 
   // attività che vanno prenotate e non lo sono ancora
   const daPren = (d.CoseDaFare||[]).filter(r=>truthy(r.prenotazione_req) && !truthy(r.confermata));
   if(daPren.length)
-    add(true, '🎟', `${daPren.length} attività da prenotare: ${daPren.slice(0,3).map(r=>r.attivita).filter(Boolean).join(', ')}${daPren.length>3?'…':''}`, 'cosedafare', 'apri');
+    add(true, 'ticket', `${daPren.length} attività da prenotare: ${daPren.slice(0,3).map(r=>r.attivita).filter(Boolean).join(', ')}${daPren.length>3?'…':''}`, 'cosedafare', 'apri');
 
   // documenti
   const persone = d.Partecipanti||[];
   const scad = persone.filter(p=>docScade(p.scadenza_doc, t.data_fine));
   if(scad.length)
-    add(true, '🪪', `documento in scadenza prima del rientro: ${scad.map(pName).join(', ')}`, 'partecipanti', 'controlla');
+    add(true, 'idcard', `documento in scadenza prima del rientro: ${scad.map(pName).join(', ')}`, 'partecipanti', 'controlla');
   const senzaDoc = persone.filter(p=>!toISODate(p.scadenza_doc));
   if(senzaDoc.length && persone.length)
-    add(false, '📄', `${senzaDoc.length} partecipant${senzaDoc.length===1?'e senza la scadenza del documento':'i senza la scadenza del documento'}`, 'partecipanti', 'completa');
+    add(false, 'idcard', `${senzaDoc.length} partecipant${senzaDoc.length===1?'e senza la scadenza del documento':'i senza la scadenza del documento'}`, 'partecipanti', 'completa');
 
   // giornate con attività sovrapposte o più ore di quante ne stiano
   const perGiorno = {};
@@ -1634,13 +1857,13 @@ function checklistBox(d){
     .map(k=>({ iso:k, avvisi: cdfAvvisiGiorno(cdfCarico(k, perGiorno[k])) }))
     .filter(x=>x.avvisi.length)
     .slice(0, 3)
-    .forEach(x=>add(x.avvisi.some(a=>/sovrappongono/.test(a)), '⚠️',
+    .forEach(x=>add(x.avvisi.some(a=>/sovrappongono/.test(a)), 'alert',
       `${toITDateLong(x.iso)}: ${x.avvisi[0]}`, 'cosedafare', 'sistema'));
 
   // idee ancora senza data
   const idee = (d.CoseDaFare||[]).filter(r=>!toISODate(r.data));
   if(idee.length)
-    add(false, '💡', `${idee.length} ide${idee.length===1?'a':'e'} ancora senza data`, 'cosedafare', 'programma');
+    add(false, 'bulb', `${idee.length} ide${idee.length===1?'a':'e'} ancora senza data`, 'cosedafare', 'programma');
 
   // scadenze di pagamento: la data si toglie quando la voce è pagata
   const oggi = todayISO();
@@ -1651,19 +1874,19 @@ function checklistBox(d){
     .filter(x=>x.quando);
   conScadenza.sort((a,b)=>a.quando.localeCompare(b.quando)).forEach(x=>{
     const giorni = nightsBetween(oggi, x.quando);
-    if(x.quando < oggi) add(true, '⏰', `${x.nome}: il pagamento era da fare entro il ${toITDate(x.quando)}`, x.sez, 'apri');
-    else if(giorni <= 30) add(giorni <= 7, '⏰', `${x.nome}: da pagare entro il ${toITDate(x.quando)} (${giorni===0?'oggi':giorni+' giorni'})`, x.sez, 'apri');
+    if(x.quando < oggi) add(true, 'hourglass', `${x.nome}: il pagamento era da fare entro il ${toITDate(x.quando)}`, x.sez, 'apri');
+    else if(giorni <= 30) add(giorni <= 7, 'hourglass', `${x.nome}: da pagare entro il ${toITDate(x.quando)} (${giorni===0?'oggi':giorni+' giorni'})`, x.sez, 'apri');
   });
 
   // soldi anticipati non attribuiti: senza questo i saldi non tornano
   const st = computeSettlement(d);
   if(st && st.legacy.length)
-    add(false, '💶', st.legacy.length===1
+    add(false, 'wallet', st.legacy.length===1
       ? 'una voce usa ancora il vecchio campo "ha pagato": convertila in movimento'
       : `${st.legacy.length} voci usano ancora il vecchio campo "ha pagato": convertile in movimenti`, 'spese', 'apri');
   const c = cassa(d);
   if(c.daPagare > 0.005 && c.uscito > 0.005)
-    add(false, '💶', `${eur(c.daPagare)} del viaggio non sono ancora stati pagati da nessuno`, 'spese', 'vedi');
+    add(false, 'wallet', `${eur(c.daPagare)} del viaggio non sono ancora stati pagati da nessuno`, 'spese', 'vedi');
 
   if(!items.length) return '';
   const gravi = items.filter(i=>i.grave).length;
@@ -1672,7 +1895,7 @@ function checklistBox(d){
     <div class="sheet p-3 mb-3 chk-box">
       <p class="eyebrow mb-2">Prima di partire · ${items.length} cos${items.length===1?'a':'e'}${gravi?` · ${gravi} important${gravi===1?'e':'i'}`:''}</p>
       ${items.map(i=>`<div class="chk-row${i.grave?' grave':''}">
-        <span class="chk-ico">${i.icona}</span>
+        <span class="chk-ico">${ico(i.icona)}</span>
         <span class="chk-txt">${esc(i.testo)}</span>
         <button class="btn btn-ghost btn-sm chk-go" onclick="${go(i.sez)}">${esc(i.azione)} →</button>
       </div>`).join('')}
@@ -1700,14 +1923,14 @@ function secRiepilogo(d){
           ${toITDate(a.checkin)}${a.ora_checkin?' '+esc(toHM(a.ora_checkin)):''} → ${toITDate(a.checkout)}${a.ora_checkout?' '+esc(toHM(a.ora_checkout)):''}${n?` · ${n} nott${n===1?'e':'i'}`:''}
         </div>
         ${(a.indirizzo||href)?`<div style="font-size:.8rem;color:var(--muted)">${esc(a.indirizzo||'')}
-          ${href?`<a class="link-btn ms-1" href="${esc(href)}" target="_blank" rel="noopener">📍 mappa</a>`:''}</div>`:''}
+          ${href?`<a class="link-btn ms-1" href="${esc(href)}" target="_blank" rel="noopener">${ico('pin')} mappa</a>`:''}</div>`:''}
         <div class="mono" style="font-size:.8rem">${eur(a.totale)}${num(a.prezzo_testa)?` · ${eur(a.prezzo_testa)} a testa`:''}</div>
         ${a.pnr?`<div class="mt-1">${codeChip('prenotazione', a.pnr)}</div>`:''}
       </div>`;
     }).join('')
     : `<div class="mono" style="font-size:.8rem;color:var(--muted)">Nessun alloggio scelto — usa "Scegli" su un'opzione in Alloggi.</div>`)
     + (algGaps.length && allogSel.length
-      ? `<div class="mono mt-2" style="font-size:.72rem;color:var(--stamp)">⚠️ notti scoperte: ${esc(gapsText(algGaps))}</div>` : '');
+      ? `<div class="mono mt-2" style="font-size:.72rem;color:var(--stamp)">${ico('alert')} notti scoperte: ${esc(gapsText(algGaps))}</div>` : '');
 
   const voliBox = chosenKeys.length ? chosenKeys.map(k=>{
     const legs = groups[k];
@@ -1723,7 +1946,7 @@ function secRiepilogo(d){
         const ls = legsOfDir(legs, dd);
         const dur = fmtDur(dirDuration(ls));
         return `<div class="mono" style="font-size:.75rem;color:var(--ink-soft)">
-          ${dd==='Ritorno'?'🛬':'🛫'} ${esc(routeStr(ls))} · ${toITDate(ls[0].data_part)} ${esc(toHM(ls[0].ora_part))}${dur?' · '+dur:''}${ls.length>1?` · ${ls.length-1} scalo`:''}
+          ${ico(dd==='Ritorno'?'landing':'takeoff')} ${esc(routeStr(ls))} · ${toITDate(ls[0].data_part)} ${esc(toHM(ls[0].ora_part))}${dur?' · '+dur:''}${ls.length>1?` · ${ls.length-1} scalo`:''}
         </div>`;
       }).join('')}
       ${pnr?`<div class="mt-1">${codeChip('prenotazione', pnr)}</div>`:''}
@@ -1754,7 +1977,7 @@ function secRiepilogo(d){
       <div class="sheet p-4 h-100">
         <div class="d-flex justify-content-between align-items-start">
           <p class="eyebrow mb-1">Budget stimato · opzioni scelte</p>
-          <button class="btn btn-ghost btn-sm" onclick="printDossier()">🖨 PDF del viaggio</button>
+          <button class="btn btn-ghost btn-sm" onclick="printDossier()">${ico('printer')} PDF del viaggio</button>
         </div>
         <div class="budget-total mb-1">${eurPop(b.tot, 'riepilogo')}</div>
         <div class="per-person mb-3">${eur(b.perPersona)} a testa · ${b.pers} persone</div>
@@ -1774,10 +1997,10 @@ function secRiepilogo(d){
   </div>
   <div class="row g-3 mb-1">
     <div class="col-12 col-lg-6">
-      <div class="sheet p-4 h-100"><p class="eyebrow mb-2">🏠 Alloggio scelto</p>${alloggioBox}</div>
+      <div class="sheet p-4 h-100"><p class="eyebrow mb-2">${ico('home')} Alloggio scelto</p>${alloggioBox}</div>
     </div>
     <div class="col-12 col-lg-6">
-      <div class="sheet p-4 h-100"><p class="eyebrow mb-2">✈️ Voli scelti</p>${voliBox}${warn}</div>
+      <div class="sheet p-4 h-100"><p class="eyebrow mb-2">${ico('plane')} Voli scelti</p>${voliBox}${warn}</div>
     </div>
   </div>
   ${balBox}
@@ -1806,14 +2029,14 @@ function secPartecipanti(rows, tid){
           </div>
           <div class="text-nowrap">
             ${isAdmin()?`<button class="icon-btn" title="Salva in rubrica" onclick="savePersonToRubrica('${jsArg(p.id)}')">★</button>`:''}
-            <button class="icon-btn" title="Modifica" onclick="editRowById('Partecipanti','${jsArg(p.id)}')">✎</button>
-            <button class="icon-btn" title="Elimina" onclick="delRow('Partecipanti','${jsArg(p.id)}')">🗑</button>
+            <button class="icon-btn" title="Modifica" onclick="editRowById('Partecipanti','${jsArg(p.id)}')">${ico('pencil')}</button>
+            <button class="icon-btn" title="Elimina" onclick="delRow('Partecipanti','${jsArg(p.id)}')">${ico('trash')}</button>
           </div>
         </div>
         <div class="mt-2" style="font-size:.82rem">
           ${p.tipo_doc?`<div class="mb-1"><span class="chip">${esc(p.tipo_doc)}</span></div>`:''}
           ${p.scadenza_doc?`<div class="mono" style="font-size:.78rem;${scade?'color:var(--danger);font-weight:600':'color:var(--ink-soft)'}">
-            scad. ${toITDate(p.scadenza_doc)} ${scade?'⚠️ scade prima/durante il viaggio':''}</div>`:''}
+            scad. ${toITDate(p.scadenza_doc)} ${scade?`${ico('alert')} scade prima/durante il viaggio`:''}</div>`:''}
           ${p.nazionalita?`<div style="font-size:.78rem;color:var(--muted)">${esc(p.nazionalita)}</div>`:''}
           ${(p.telefono||p.email)?`<div style="font-size:.78rem;color:var(--ink-soft);margin-top:.3rem">
             ${telHref(p.telefono)?`<a href="${esc(telHref(p.telefono))}">${esc(p.telefono)}</a>`:esc(p.telefono||'')}${p.telefono&&p.email?' · ':''}${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:''}</div>`:''}
@@ -1826,7 +2049,7 @@ function secPartecipanti(rows, tid){
   const anyScade = rows.some(p=>docScade(p.scadenza_doc, fine));
   const alertScad = anyScade ? `
     <div class="sheet p-3 mb-3" style="border-color:#e0a98f;background:#fdf1ea">
-      ⚠️ <strong>Attenzione:</strong> uno o più documenti scadono prima o durante il viaggio. Controlla i rinnovi.
+      ${ico('alert')} <strong>Attenzione:</strong> uno o più documenti scadono prima o durante il viaggio. Controlla i rinnovi.
     </div>` : '';
 
   return `
@@ -1908,7 +2131,7 @@ function linkCell(url){
   if(!isUrl(url)) return `<span class="chip" title="non è un link valido">${esc(url.length>28?url.slice(0,28)+'…':url)}</span>`;
   const safe = esc(url);
   return `<span class="d-inline-flex gap-1">
-    <a class="link-btn" href="${safe}" target="_blank" rel="noopener" title="${safe}">🔗 apri</a>
+    <a class="link-btn" href="${safe}" target="_blank" rel="noopener" title="${safe}">${ico('link')} apri</a>
     <button class="link-btn" type="button" title="Copia link" onclick="copyLink(this,'${safe.replace(/'/g,"\\'")}')">⧉</button>
   </span>`;
 }
@@ -1979,7 +2202,7 @@ function saldiBox(d, tid){
         </div>
         ${righe}
         ${avvisi.length?`<div class="mono mt-2" style="font-size:.72rem;color:var(--stamp)">
-          ${avvisi.map(a=>`<div>⚠️ ${a}</div>`).join('')}</div>`:''}
+          ${avvisi.map(a=>`<div>${ico('alert')} ${a}</div>`).join('')}</div>`:''}
       </div></div>
       <div class="col-12 col-lg-7"><div class="sheet p-3 h-100">
         <p class="eyebrow mb-2">Come pareggiare${tr.length?` · ${tr.length} bonific${tr.length===1?'o':'i'}`:''}</p>
@@ -2002,7 +2225,7 @@ function movimentiBox(d, tid){
       : '';
     const modificabile = m.src==='Pagamenti';
     return `<div class="mov-row${m.valido?'':' ko'}">
-      <span class="mov-ico" title="${m.tipo}">${m.tipo==='rimborso'?'🔁':'💸'}</span>
+      <span class="mov-ico" title="${m.tipo}">${ico(m.tipo==='rimborso'?'refresh':'wallet')}</span>
       <span class="mov-main">
         <span class="mov-chi">${esc(m.chi||'?')}${m.tipo==='rimborso'?` <span class="sal-arrow">→</span> ${esc(m.verso||'?')}`:''}</span>
         <span class="mov-rif">${esc(m.riferimento || (m.tipo==='rimborso'?'rimborso':'anticipo'))}${fra?` · fra ${fra}`:''}${m.data?` · ${toITDate(m.data)}`:''}</span>
@@ -2012,8 +2235,8 @@ function movimentiBox(d, tid){
         ${m.src==='Spese'  ? `<span class="chip" title="viene dal tab Spese">spesa</span>` : ''}
         ${m.legacy         ? `<span class="chip" title="vecchio campo &quot;ha pagato&quot;">da convertire</span>` : ''}
         ${modificabile ? cmtBtn('Pagamenti', m.srcId, m.riferimento || (m.tipo==='rimborso'?'Rimborso':'Anticipo')) : ''}
-        ${modificabile ? `<button class="icon-btn" onclick="editPagamento(findRow('Pagamenti','${jsArg(m.srcId)}'),'${jsArg(tid)}')">✎</button>
-           <button class="icon-btn" onclick="delRow('Pagamenti','${jsArg(m.srcId)}')">🗑</button>` : ''}
+        ${modificabile ? `<button class="icon-btn" onclick="editPagamento(findRow('Pagamenti','${jsArg(m.srcId)}'),'${jsArg(tid)}')">${ico('pencil')}</button>
+           <button class="icon-btn" onclick="delRow('Pagamenti','${jsArg(m.srcId)}')">${ico('trash')}</button>` : ''}
       </span>
     </div>`;
   };
@@ -2023,8 +2246,8 @@ function movimentiBox(d, tid){
       <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
         <p class="eyebrow mb-0">Movimenti${mov.length?` · ${mov.length}`:''}</p>
         <div class="d-flex gap-2">
-          <button class="btn btn-ghost btn-sm" onclick="editPagamento(null,'${jsArg(tid)}',{tipo:'anticipo'})">💸 Anticipo</button>
-          <button class="btn btn-ghost btn-sm" onclick="editPagamento(null,'${jsArg(tid)}',{tipo:'rimborso'})">🔁 Rimborso</button>
+          <button class="btn btn-ghost btn-sm" onclick="editPagamento(null,'${jsArg(tid)}',{tipo:'anticipo'})">${ico('wallet')} Anticipo</button>
+          <button class="btn btn-ghost btn-sm" onclick="editPagamento(null,'${jsArg(tid)}',{tipo:'rimborso'})">${ico('refresh')} Rimborso</button>
         </div>
       </div>
       ${mov.length ? mov.map(riga).join('')
@@ -2067,8 +2290,8 @@ function editPagamento(record, tid, preset){
   $('#mBody').innerHTML = `
     <input type="hidden" id="pg_tipo" value="${esc(tipo)}">
     <div class="btn-group btn-group-sm mb-3" role="group">
-      <button type="button" class="btn ${tipo==='anticipo'?'btn-ink':'btn-ghost'}" onclick="pgSetTipo('anticipo')">💸 Anticipo</button>
-      <button type="button" class="btn ${tipo==='rimborso'?'btn-ink':'btn-ghost'}" onclick="pgSetTipo('rimborso')">🔁 Rimborso</button>
+      <button type="button" class="btn ${tipo==='anticipo'?'btn-ink':'btn-ghost'}" onclick="pgSetTipo('anticipo')">${ico('wallet')} Anticipo</button>
+      <button type="button" class="btn ${tipo==='rimborso'?'btn-ink':'btn-ghost'}" onclick="pgSetTipo('rimborso')">${ico('refresh')} Rimborso</button>
     </div>
     <p class="mono mb-3" style="font-size:.72rem;color:var(--muted)">
       ${tipo==='anticipo'
@@ -2199,7 +2422,7 @@ function contiTesto(d){
   if(!st) return '';
   const c = cassa(d);
   const L = [];
-  L.push(`💶 ${(CURRENT_TRIP && (CURRENT_TRIP.destinazione||CURRENT_TRIP.nome)) || 'Viaggio'} — conti`);
+  L.push(`${(CURRENT_TRIP && (CURRENT_TRIP.destinazione||CURRENT_TRIP.nome)) || 'Viaggio'} — conti`);
   L.push(`Costo totale ${eur(c.costo)} · già usciti ${eur(c.uscito)} · da pagare ${eur(c.daPagare)}`);
   L.push('');
   st.righe.slice().sort((a,b)=>b.saldo-a.saldo).forEach(r=>{
@@ -2242,8 +2465,8 @@ function secSpese(d, tid){
       <td class="mono per-person">${eur(aTesta)}</td>
       <td class="text-nowrap">
         ${cmtBtn('Spese', r.id, r.descrizione || 'Spesa')}
-        <button class="icon-btn" onclick="editRowById('Spese','${jsArg(r.id)}')">✎</button>
-        <button class="icon-btn" onclick="delRow('Spese','${jsArg(r.id)}')">🗑</button>
+        <button class="icon-btn" onclick="editRowById('Spese','${jsArg(r.id)}')">${ico('pencil')}</button>
+        <button class="icon-btn" onclick="delRow('Spese','${jsArg(r.id)}')">${ico('trash')}</button>
       </td></tr>`;
   }).join('');
   const head = SPESE_COLS.map(c=>thSortable('Spese',c)).join('') + '<th>a testa</th><th></th>';
@@ -2258,9 +2481,9 @@ function secSpese(d, tid){
       </div></div>
       <div class="col-12 col-md-8"><div class="sheet p-3 h-100">
         <p class="eyebrow mb-2">Composizione</p>
-        <div class="budget-line"><span>🏠 Alloggio</span><span class="mono">${eur(b.alloggio)}</span></div>
-        <div class="budget-line"><span>✈️ Voli${b.voliBagagli?`<span class="sub"> · bagagli ${eur(b.voliBagagli)}</span>`:''}</span><span class="mono">${eur(b.voli)}</span></div>
-        <div class="budget-line"><span>🧾 Spese extra</span><span class="mono">${eur(b.spese)}</span></div>
+        <div class="budget-line"><span>${ico('home')} Alloggio</span><span class="mono">${eur(b.alloggio)}</span></div>
+        <div class="budget-line"><span>${ico('plane')} Voli${b.voliBagagli?`<span class="sub"> · bagagli ${eur(b.voliBagagli)}</span>`:''}</span><span class="mono">${eur(b.voli)}</span></div>
+        <div class="budget-line"><span>${ico('receipt')} Spese extra</span><span class="mono">${eur(b.spese)}</span></div>
       </div></div>
     </div>
     ${saldiBox(d, tid)}
@@ -2368,7 +2591,7 @@ function secAlloggi(rows, tid){
 
   const warn = (gaps.length && nSel) ? `
     <div class="sheet p-2 px-3 mb-3" style="border-color:#e0a98f;background:#fdf1ea;font-size:.85rem">
-      🛏 Notti senza alloggio: <strong>${esc(gapsText(gaps))}</strong>
+      ${ico('bed')} Notti senza alloggio: <strong>${esc(gapsText(gaps))}</strong>
     </div>` : '';
 
   const toggle = `
@@ -2413,16 +2636,16 @@ function alloggioCard(a){
         <div class="text-nowrap">
           ${cmtBtn('Alloggi', a.id, a.struttura || 'Alloggio')}
           <button class="icon-btn" title="Duplica" onclick="dupAlloggio('${jsArg(a.id)}')">⧉</button>
-          <button class="icon-btn" title="Modifica" onclick="editRowById('Alloggi','${jsArg(a.id)}')">✎</button>
-          <button class="icon-btn" title="Elimina" onclick="delRow('Alloggi','${jsArg(a.id)}')">🗑</button>
+          <button class="icon-btn" title="Modifica" onclick="editRowById('Alloggi','${jsArg(a.id)}')">${ico('pencil')}</button>
+          <button class="icon-btn" title="Elimina" onclick="delRow('Alloggi','${jsArg(a.id)}')">${ico('trash')}</button>
         </div>
       </div>
       <div class="mono" style="font-size:.78rem;color:var(--ink-soft)">
         ${toITDate(a.checkin)}${a.ora_checkin?' '+esc(toHM(a.ora_checkin)):''} → ${toITDate(a.checkout)}${a.ora_checkout?' '+esc(toHM(a.ora_checkout)):''}${n?` · ${n} nott${n===1?'e':'i'}`:''}${pers?` · ${pers} pers.`:''}
       </div>
-      ${algOutOfRange(a)?`<div class="mono" style="font-size:.7rem;color:var(--stamp)">⚠️ date fuori dal periodo del viaggio</div>`:''}
+      ${algOutOfRange(a)?`<div class="mono" style="font-size:.7rem;color:var(--stamp)">${ico('alert')} date fuori dal periodo del viaggio</div>`:''}
       ${(a.indirizzo||href)?`<div style="font-size:.8rem;color:var(--muted);margin-top:.3rem">${esc(a.indirizzo||'')}
-        ${href?`<a class="link-btn ms-1" href="${esc(href)}" target="_blank" rel="noopener">📍 mappa</a>`:''}</div>`:''}
+        ${href?`<a class="link-btn ms-1" href="${esc(href)}" target="_blank" rel="noopener">${ico('pin')} mappa</a>`:''}</div>`:''}
       ${a.posizione?`<div style="font-size:.78rem;color:var(--muted)">${esc(a.posizione)}</div>`:''}
       ${a.pnr?`<div class="mt-2">${codeChip('prenotazione', a.pnr)}</div>`:''}
       ${a.note?`<div style="font-size:.76rem;color:var(--muted);margin-top:.25rem">${esc(a.note)}</div>`:''}
@@ -2458,8 +2681,8 @@ function alloggiTable(rows){
       <td><button class="btn btn-sm ${pick?'btn-ghost':'btn-stamp'}"
         onclick="chooseAlloggio('${jsArg(a.id)}',${pick?'false':'true'})">${pick?'✓':'scegli'}</button></td>
       <td class="text-nowrap">
-        <button class="icon-btn" onclick="editRowById('Alloggi','${jsArg(a.id)}')">✎</button>
-        <button class="icon-btn" onclick="delRow('Alloggi','${jsArg(a.id)}')">🗑</button></td>
+        <button class="icon-btn" onclick="editRowById('Alloggi','${jsArg(a.id)}')">${ico('pencil')}</button>
+        <button class="icon-btn" onclick="delRow('Alloggi','${jsArg(a.id)}')">${ico('trash')}</button></td>
     </tr>`;
   }).join('');
   return `<div class="sheet p-2 p-md-3 scroll-x">
@@ -2673,7 +2896,7 @@ function voliCoverageWarn(groups){
   const missing = DIRS.filter(d=>!covered[d]);
   if(!missing.length) return '';
   return `<div class="mono mt-2" style="font-size:.72rem;color:var(--stamp)">
-    ⚠️ nessun ${missing.map(m=>m.toLowerCase()).join(' e ')} selezionato</div>`;
+    ${ico('alert')} nessun ${missing.map(m=>m.toLowerCase()).join(' e ')} selezionato</div>`;
 }
 
 function secVoli(rows, tid){
@@ -2729,7 +2952,7 @@ function dirSummary(d, legs){
   }).join('');
   return `<div class="dir-block">
     <div class="dir-head">
-      <span>${d==='Ritorno'?'🛬':'🛫'} ${d}${tzd?` <span class="tz-chip" title="A destinazione l'orologio va spostato di ${esc(fmtTzDiff(tzd))}">🕓 ${esc(fmtTzDiff(tzd))}</span>`:''}</span>
+      <span>${ico(d==='Ritorno'?'landing':'takeoff')} ${d}${tzd?` <span class="tz-chip" title="A destinazione l'orologio va spostato di ${esc(fmtTzDiff(tzd))}">${esc(fmtTzDiff(tzd))}</span>`:''}</span>
       <span class="mono">${toITDate(first.data_part)}${dur?` · ${dur}`:''} · ${scali?scali+' scalo'+(scali>1?'i':''):'diretto'}</span>
     </div>${detail}</div>`;
 }
@@ -2752,15 +2975,15 @@ function voloCard(key, legs, groups){
         <div class="d-flex align-items-center gap-1 flex-wrap">
           <span class="chip">opz. ${esc(groupOpz(legs))}</span>
           <span class="chip${kind==='A/R'?'':' pri-cons'}">${esc(kind)}</span>
-          ${bagIncl?'<span class="chip" title="bagaglio in stiva incluso nel biglietto">🧳 incluso</span>':''}
+          ${bagIncl?`<span class="chip" title="bagaglio in stiva incluso nel biglietto">${ico('suitcase')} incluso</span>`:''}
           ${pick?'<span class="chip pick">✓ scelto</span>':''}
         </div>
         <div class="text-nowrap">
           ${cmtBtn('Voli', key, 'Volo · opz. ' + groupOpz(legs))}
-          ${canMerge?`<button class="icon-btn" title="Abbina con l'altra direzione" onclick="abbinaVolo('${jsArg(key)}')">⇄</button>`:''}
+          ${canMerge?`<button class="icon-btn" title="Abbina con l'altra direzione" onclick="abbinaVolo('${jsArg(key)}')">${ico('merge')}</button>`:''}
           <button class="icon-btn" title="Duplica opzione" onclick="dupVolo('${jsArg(key)}')">⧉</button>
-          <button class="icon-btn" title="Modifica" onclick="editVoloById('${jsArg(key)}')">✎</button>
-          <button class="icon-btn" title="Elimina" onclick="delVolo('${jsArg(key)}')">🗑</button>
+          <button class="icon-btn" title="Modifica" onclick="editVoloById('${jsArg(key)}')">${ico('pencil')}</button>
+          <button class="icon-btn" title="Elimina" onclick="delVolo('${jsArg(key)}')">${ico('trash')}</button>
         </div>
       </div>
       ${pnr?`<div class="mb-2">${codeChip('prenotazione', pnr)}</div>`:''}
@@ -2796,8 +3019,8 @@ function voliTable(groups, keys){
       <td><button class="btn btn-sm ${pick?'btn-ghost':'btn-stamp'}"
         onclick="chooseVolo('${jsArg(k)}',${pick?'false':'true'})">${pick?'✓':'scegli'}</button></td>
       <td class="text-nowrap">
-        <button class="icon-btn" onclick="editVoloById('${jsArg(k)}')">✎</button>
-        <button class="icon-btn" onclick="delVolo('${jsArg(k)}')">🗑</button></td>
+        <button class="icon-btn" onclick="editVoloById('${jsArg(k)}')">${ico('pencil')}</button>
+        <button class="icon-btn" onclick="delVolo('${jsArg(k)}')">${ico('trash')}</button></td>
     </tr>`;
   }).join('');
   return `<div class="sheet p-2 p-md-3 scroll-x"><table class="data">
@@ -2912,7 +3135,7 @@ async function abbinaVolo(key){
                     (trascina un'idea su un giorno, oppure toccala e poi
                     tocca il giorno: sui telefoni il drag non esiste)
 
-   "✨ Suggerisci" propone giorno e ora incrociando: date del viaggio,
+   "Suggerisci" propone giorno e ora incrociando: date del viaggio,
    orari dei voli scelti, buchi liberi della giornata, quanto è già
    carico quel giorno, fascia oraria preferita, luogo e tipo delle
    attività già fissate.
@@ -2923,12 +3146,13 @@ let CDF_PICK  = null;      // id dell'idea "presa in mano" nel calendario
 let CDF_TIPO  = '';        // tipo selezionato nella barra di aggiunta rapida
 
 const TIPO_ICON = {
-  'sport acquatico':'🌊','escursione':'🥾','gita':'🚌','cultura':'🏛️','cibo':'🍽️','serata':'🌙','relax':'🏖️',
-  'avventura':'🪂','benessere':'💆','evento':'🎫','locale':'🍸','mercato':'🧺','monumento':'🗿','museo':'🖼️',
-  'natura':'🌿','parco':'🌳','passeggiata':'🚶','ristorante':'🍽️','shopping':'🛍️','spa':'♨️','spiaggia':'🏖️',
-  'sport':'⚽','tour':'🧭','trekking':'🥾','viaggio':'🚆','visita':'👀'
+  'sport acquatico':'waves','escursione':'mountain','gita':'bus','cultura':'building','cibo':'utensils',
+  'serata':'glass','relax':'waves','avventura':'parachute','benessere':'spa','evento':'ticket',
+  'locale':'glass','mercato':'basket','monumento':'building','museo':'building','natura':'mountain',
+  'parco':'tree','passeggiata':'walk','ristorante':'utensils','shopping':'basket','spa':'spa',
+  'spiaggia':'waves','sport':'ball','tour':'compass','trekking':'mountain','viaggio':'bus','visita':'building'
 };
-function tipoIcon(t){ return TIPO_ICON[String(t||'').toLowerCase()] || '📍'; }
+function tipoIcon(t){ return TIPO_ICON[String(t||'').toLowerCase()] || 'pin'; }
 
 function cdfPrefKey(){ return 'triphub_cdf_' + (CURRENT_TRIP ? CURRENT_TRIP.id : ''); }
 function cdfReset(){
@@ -3198,14 +3422,14 @@ function cdfGiornoModal(iso, tid){
     return `<div class="gio-row${inSovr.has(String(r.id))?' ko':''}">
       <span class="gio-ora mono">${ora ? esc(ora) : '—'}</span>
       <span class="gio-main">
-        <span class="gio-tit">${tipoIcon(r.tipo)} ${esc(r.attivita||'')}</span>
+        <span class="gio-tit">${ico(tipoIcon(r.tipo))} ${esc(r.attivita||'')}</span>
         ${sub?`<span class="gio-sub">${sub}</span>`:''}
       </span>
       <span class="gio-act">
         ${cmtBtn('CoseDaFare', r.id, r.attivita || 'Attività')}
-        <button class="icon-btn" title="Sposta" onclick="cdfScheduleModal('${jsArg(r.id)}')">📅</button>
-        <button class="icon-btn" title="Modifica" onclick="editRowById('CoseDaFare','${jsArg(r.id)}')">✎</button>
-        <button class="icon-btn" title="Elimina" onclick="cdfGiornoDel('${jsArg(r.id)}','${iso}','${jsArg(tid)}')">🗑</button>
+        <button class="icon-btn" title="Sposta" onclick="cdfScheduleModal('${jsArg(r.id)}')">${ico('calendar-plus')}</button>
+        <button class="icon-btn" title="Modifica" onclick="editRowById('CoseDaFare','${jsArg(r.id)}')">${ico('pencil')}</button>
+        <button class="icon-btn" title="Elimina" onclick="cdfGiornoDel('${jsArg(r.id)}','${iso}','${jsArg(tid)}')">${ico('trash')}</button>
       </span>
     </div>`;
   };
@@ -3215,7 +3439,7 @@ function cdfGiornoModal(iso, tid){
     <p class="mono mb-2" style="font-size:.74rem;color:var(--muted)">
       ${c.n} ${c.n===1?'attività':'attività'} · ${fmtDur(c.minuti)} su ${fmtDur(c.finestra)} disponibili
     </p>
-    ${avvisi.length?`<div class="cdf-avviso mb-2">${avvisi.map(a=>`<div>⚠️ ${esc(a)}</div>`).join('')}</div>`:''}
+    ${avvisi.length?`<div class="cdf-avviso mb-2">${avvisi.map(a=>`<div>${ico('alert')} ${esc(a)}</div>`).join('')}</div>`:''}
     ${items.length ? items.map(riga).join('')
       : `<p class="mono mb-0" style="font-size:.8rem;color:var(--muted)">Giornata ancora libera.</p>`}`;
   $('#mSave').textContent = '+ Aggiungi qui';
@@ -3324,7 +3548,7 @@ function secCoseDaFare(rows, tid){
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
       <div class="t-tabs cdf-tabs" role="tablist">
         <span class="t-tabs-pill" aria-hidden="true"></span>
-        ${tab('idee','💡 Idee', nIdee)}${tab('lista','📋 Programma', nProg)}${tab('calendario','🗓 Calendario', 0)}
+        ${tab('idee',`${ico('bulb')} Idee`, nIdee)}${tab('lista',`${ico('clipboard')} Programma`, nProg)}${tab('calendario',`${ico('calendar')} Calendario`, 0)}
       </div>
       <button class="btn ${CDF_VIEW==='idee'?'btn-ghost':'btn-stamp'} btn-sm" onclick="editRow('CoseDaFare', null, '${jsArg(tid)}')">${CDF_VIEW==='idee'?'scheda completa':'+ Aggiungi'}</button>
     </div>`;
@@ -3355,7 +3579,7 @@ function cdfIdeeView(rows, tid){
       <div class="cp-addbar">
         <select class="form-select form-select-sm" id="cdf_newtipo" aria-label="Tipo">
           <option value="">— tipo —</option>
-          ${TIPI_ATTIVITA.map(t=>`<option value="${esc(t)}"${t===CDF_TIPO?' selected':''}>${tipoIcon(t)} ${esc(t)}</option>`).join('')}
+          ${TIPI_ATTIVITA.map(t=>`<option value="${esc(t)}"${t===CDF_TIPO?' selected':''}>${esc(t)}</option>`).join('')}
         </select>
         <input class="form-control form-control-sm grow" id="cdf_newitem"
           placeholder="cosa ti va di fare?  es: Museo del Prado ~2h @Madrid !prenota"
@@ -3377,7 +3601,7 @@ function cdfIdeeView(rows, tid){
   }
 
   const bulk = cdfTripDays().length ? `
-    <button class="btn btn-ghost btn-sm" onclick="cdfPlanAll('${jsArg(tid)}')">✨ Suggerisci per tutte</button>` : '';
+    <button class="btn btn-ghost btn-sm" onclick="cdfPlanAll('${jsArg(tid)}')">${ico('sparkle')} Suggerisci per tutte</button>` : '';
 
   return addBar + `
     <div class="sheet p-3">
@@ -3387,7 +3611,7 @@ function cdfIdeeView(rows, tid){
       </div>
       ${cdfSortIdee(idee).map(r=>cdfItem(r, true)).join('')}
       <p class="mono mt-2 mb-0" style="font-size:.68rem;color:var(--muted)">
-        ✨ propone giorno e ora tenendo conto dei voli, dei buchi liberi e di quanto è già pieno ogni giorno
+        ${ico('sparkle')} propone giorno e ora tenendo conto dei voli, dei buchi liberi e di quanto è già pieno ogni giorno
       </p>
     </div>`;
 }
@@ -3413,7 +3637,7 @@ function cdfList(rows, tid){
   if(!withDate.length){
     return `<div class="sheet empty">
       <div class="big">Ancora niente in agenda</div>
-      <div>${idee.length ? `Hai ${idee.length} ide${idee.length===1?'a':'e'} da collocare: apri <strong>Idee</strong> e usa ✨ per farti proporre giorno e ora.`
+      <div>${idee.length ? `Hai ${idee.length} ide${idee.length===1?'a':'e'} da collocare: apri <strong>Idee</strong> e usa il pulsante dei suggerimenti per farti proporre giorno e ora.`
                          : 'Aggiungi la prima attività.'}</div></div>`;
   }
   const groups = {};
@@ -3424,14 +3648,14 @@ function cdfList(rows, tid){
     return `<div class="mb-3">
       <p class="eyebrow mb-2">${toITDateLong(k)}
         <span class="mono" style="text-transform:none;letter-spacing:0;color:var(--muted)">· ${groups[k].length} · ${fmtDur(min)}</span></p>
-      ${avvisi.length?`<div class="cdf-avviso mb-2">${avvisi.map(a=>`<div>⚠️ ${esc(a)}</div>`).join('')}</div>`:''}
+      ${avvisi.length?`<div class="cdf-avviso mb-2">${avvisi.map(a=>`<div>${ico('alert')} ${esc(a)}</div>`).join('')}</div>`:''}
       ${groups[k].map(r=>cdfItem(r, false)).join('')}
     </div>`;
   }).join('');
   const link = idee.length ? `
     <div class="mt-2 pt-2" style="border-top:1px dashed var(--line)">
       <button class="btn btn-ghost btn-sm" onclick="setCdfView('idee')">
-        💡 ${idee.length} ide${idee.length===1?'a':'e'} ancora senza data</button>
+        ${ico('bulb')} ${idee.length} ide${idee.length===1?'a':'e'} ancora senza data</button>
     </div>` : '';
   return `<div class="sheet p-3">${dayBlocks}${link}</div>`;
 }
@@ -3449,7 +3673,7 @@ function cdfItem(r, isIdea){
   ].filter(Boolean).join(' · ');
   const fine = (!isIdea && ora && dur) ? `<span class="mono" style="font-size:.7rem;color:var(--muted)"> → ${minToHM(hmToMin(ora)+dur)}</span>` : '';
   return `<div class="cdf-row">
-    <span class="cdf-ico">${tipoIcon(r.tipo)}</span>
+    <span class="cdf-ico">${ico(tipoIcon(r.tipo))}</span>
     <div class="cdf-main">
       <div style="font-weight:600">${ora?`<span class="mono" style="color:var(--stamp);font-size:.85rem">${esc(ora)}</span> `:''}${esc(r.attivita||'')}${fine}
         ${conf?'<span class="chip pick ms-1">✓</span>':''}
@@ -3460,14 +3684,14 @@ function cdfItem(r, isIdea){
     <div class="cdf-acts">
       ${cmtBtn('CoseDaFare', r.id, r.attivita || 'Attività')}
       ${isIdea
-        ? `<button class="icon-btn" title="Suggerisci quando farla" onclick="cdfSuggestModal('${jsArg(r.id)}')">✨</button>
-           <button class="icon-btn" title="Metti una data" onclick="cdfScheduleModal('${jsArg(r.id)}')">📅</button>`
-        : `<button class="icon-btn" title="Sposta" onclick="cdfScheduleModal('${jsArg(r.id)}')">📅</button>
-           <button class="icon-btn" title="Rimetti fra le idee" onclick="cdfUnschedule('${jsArg(r.id)}')">↩</button>`}
-      ${r.posizione?`<a class="link-btn" href="${esc(isUrl(r.posizione)?r.posizione:mapsUrl(r.posizione))}" target="_blank" rel="noopener" title="Apri nella mappa">📍</a>`:''}
+        ? `<button class="icon-btn" title="Suggerisci quando farla" onclick="cdfSuggestModal('${jsArg(r.id)}')">${ico('sparkle')}</button>
+           <button class="icon-btn" title="Metti una data" onclick="cdfScheduleModal('${jsArg(r.id)}')">${ico('calendar-plus')}</button>`
+        : `<button class="icon-btn" title="Sposta" onclick="cdfScheduleModal('${jsArg(r.id)}')">${ico('calendar-plus')}</button>
+           <button class="icon-btn" title="Rimetti fra le idee" onclick="cdfUnschedule('${jsArg(r.id)}')">${ico('undo')}</button>`}
+      ${r.posizione?`<a class="link-btn" href="${esc(isUrl(r.posizione)?r.posizione:mapsUrl(r.posizione))}" target="_blank" rel="noopener" title="Apri nella mappa">${ico('pin')}</a>`:''}
       ${r.link?linkCell(r.link):''}
-      <button class="icon-btn" onclick="editRowById('CoseDaFare','${jsArg(r.id)}')">✎</button>
-      <button class="icon-btn" onclick="delRow('CoseDaFare','${jsArg(r.id)}')">🗑</button>
+      <button class="icon-btn" onclick="editRowById('CoseDaFare','${jsArg(r.id)}')">${ico('pencil')}</button>
+      <button class="icon-btn" onclick="delRow('CoseDaFare','${jsArg(r.id)}')">${ico('trash')}</button>
     </div>
   </div>`;
 }
@@ -3495,7 +3719,7 @@ function cdfCalendar(rows, tid){
     const items = (byDay[iso]||[]).slice().sort((a,b)=>(toHM(a.ora)||'99:99').localeCompare(toHM(b.ora)||'99:99'));
     const inTrip = vStart && vEnd && iso>=vStart && iso<=vEnd;
     const chips = items.slice(0,3).map(r=>
-      `<div class="cal-ev" title="${esc(r.attivita)}" onclick="event.stopPropagation();editRowById('CoseDaFare','${jsArg(r.id)}')">${tipoIcon(r.tipo)} ${esc((r.attivita||'').slice(0,14))}</div>`).join('');
+      `<div class="cal-ev" title="${esc(r.attivita)}" onclick="event.stopPropagation();editRowById('CoseDaFare','${jsArg(r.id)}')">${ico(tipoIcon(r.tipo))} ${esc((r.attivita||'').slice(0,14))}</div>`).join('');
     // il "+N" diceva quante ce n'erano ma non le mostrava: ora apre il giorno
     const more = items.length>3
       ? `<button class="cal-more" title="Vedi tutte le ${items.length} attività"
@@ -3505,7 +3729,7 @@ function cdfCalendar(rows, tid){
     const avvisi = cdfAvvisiGiorno(c);
     const warn = avvisi.length
       ? `<button class="cal-warn" title="${esc(avvisi.join(' · '))}"
-           onclick="event.stopPropagation();cdfGiornoModal('${iso}','${jsArg(tid)}')">⚠</button>`
+           onclick="event.stopPropagation();cdfGiornoModal('${iso}','${jsArg(tid)}')">${ico('alert')}</button>`
       : '';
     cells += `<div class="cal-cell${inTrip?' in-trip':''}${CDF_PICK?' droppable':''}${avvisi.length?' carico':''}"
       ondblclick="cdfQuickAdd('${iso}','${jsArg(tid)}')"
@@ -3545,11 +3769,11 @@ function cdfRail(rows, tid){
     return `<button class="cdf-chip${on?' on':''}" draggable="true"
       ondragstart="cdfDragStart(event,'${jsArg(r.id)}')" ondragend="cdfDragEnd()"
       onclick="cdfPickIdea('${jsArg(r.id)}')"
-      title="${esc(r.attivita||'')}">${tipoIcon(r.tipo)} ${esc((r.attivita||'').slice(0,26))}
+      title="${esc(r.attivita||'')}">${ico(tipoIcon(r.tipo))} ${esc((r.attivita||'').slice(0,26))}
       <span class="mono">${fmtDur(cdfNeed(r))}</span></button>`;
   }).join('');
   return `<div class="sheet p-3 mt-3">
-    <p class="eyebrow mb-2">💡 Da collocare · ${idee.length}</p>
+    <p class="eyebrow mb-2">${ico('bulb')} Da collocare · ${idee.length}</p>
     <div class="cdf-rail">${chips}</div>
     <p class="mono mt-2 mb-0" style="font-size:.68rem;color:var(--muted)">
       ${CDF_PICK ? 'ora tocca il giorno in cui vuoi metterla · <button class="btn btn-ghost btn-sm py-0" onclick="cdfPickIdea(\'\')">annulla</button>'
@@ -3643,7 +3867,7 @@ function cdfScheduleModal(id){
       <select class="form-select" id="f_cdf_quando">
         ${CDF_FASCE_LIST.map(k=>`<option value="${esc(k)}"${cdfFascia(r)===k?' selected':''}>${esc(k)}</option>`).join('')}
       </select></div>
-    ${days.length?`<button class="btn btn-ghost btn-sm" onclick="cdfSuggestModal('${jsArg(r.id)}')">✨ non lo so, suggeriscimi tu</button>
+    ${days.length?`<button class="btn btn-ghost btn-sm" onclick="cdfSuggestModal('${jsArg(r.id)}')">${ico('sparkle')} non lo so, suggeriscimi tu</button>
     <div class="mono mt-2" style="font-size:.68rem;color:var(--muted)">viaggio: ${toITDate(days[0])} – ${toITDate(days[days.length-1])}</div>`:''}
     ${durataDatalist()}`;
   $('#mSave').textContent = 'Salva';
@@ -3668,13 +3892,13 @@ function durataDatalist(){
   return `<datalist id="dl_durata">${CDF_DURATE.map(d=>`<option value="${esc(d)}">`).join('')}</datalist>`;
 }
 
-/* ---------- modal: ✨ suggerimento ---------- */
+/* ---------- modal: suggerimento ---------- */
 function cdfSuggestModal(id){
   const r = findRow('CoseDaFare', id);
   if(!r) return;
   ensureModal();
   const res = cdfSuggest(r, 3);
-  $('#mTitle').textContent = '✨ Quando farla?';
+  $('#mTitle').textContent = 'Quando farla?';
 
   if(!res.list.length){
     const msg = res.motivo==='nodate'
@@ -3697,7 +3921,7 @@ function cdfSuggestModal(id){
     ${res.list.map((s,i)=>`
       <div class="sug-card${i===0?' top':''}">
         <div class="sug-when">
-          <span>${i===0?'👍 ':''}${esc(cdfCapFirst(toITDateLong(s.iso)))}</span>
+          <span>${i===0?ico('check')+' ':''}${esc(cdfCapFirst(toITDateLong(s.iso)))}</span>
           <span class="mono">${minToHM(s.start)}–${minToHM(s.start+s.need)}</span>
         </div>
         <div class="sug-why">${s.why.map(w=>`<span class="sug-tag">${esc(w)}</span>`).join('')}</div>
@@ -3709,7 +3933,7 @@ function cdfSuggestModal(id){
   MODAL.show();
 }
 
-/* ---------- modal: ✨ pianifica tutte le idee ----------
+/* ---------- modal: pianifica tutte le idee ----------
    Greedy: parte dalle più vincolanti (da prenotare, poi le più lunghe) e
    tiene conto anche delle proposte fatte un attimo prima, così due idee
    non finiscono sopra lo stesso buco. Niente viene salvato senza conferma. */
@@ -3729,7 +3953,7 @@ function cdfPlanAll(tid){
     } else scarti.push(r);
   });
 
-  $('#mTitle').textContent = '✨ Proposta di programma';
+  $('#mTitle').textContent = 'Proposta di programma';
   if(!CDF_PLAN.length){
     $('#mBody').innerHTML = `<p class="mb-0">Non riesco a collocare nessuna idea: controlla le date del viaggio e le durate.</p>`;
     $('#mSave').textContent = 'Chiudi';
@@ -3846,12 +4070,12 @@ let CP_Q      = '';            // testo cercato
 let CP_NEWCAT = '';            // categoria selezionata nella barra di aggiunta
 
 const CP_ICON = {
-  'Abbigliamento':'👕','Accessori':'🎒','Attrezzatura':'🧰','Bagaglio':'🧳','Bambini':'🧸',
-  'Casa':'🏠','Cucina':'🍳','Documenti':'🪪','Elettronica':'🔌','Farmacia':'💊','Igiene':'🧴',
-  'Intrattenimento':'🎧','Mare':'🏖️','Montagna':'⛰️','Scarpe':'👟','Sport':'⚽',
-  'Tecnologia':'💻','Viaggio':'✈️'
+  'Abbigliamento':'shirt','Accessori':'backpack','Attrezzatura':'tool','Bagaglio':'suitcase','Bambini':'child',
+  'Casa':'home','Cucina':'pot','Documenti':'idcard','Elettronica':'plug','Farmacia':'pill','Igiene':'bottle',
+  'Intrattenimento':'headphones','Mare':'waves','Montagna':'mountain','Scarpe':'shoe','Sport':'ball',
+  'Tecnologia':'laptop','Viaggio':'suitcase'
 };
-function cpIcon(c){ return CP_ICON[String(c||'').trim()] || '📦'; }
+function cpIcon(c){ return CP_ICON[String(c||'').trim()] || 'box'; }
 
 /* preferenze di vista: restano su questo dispositivo, per viaggio */
 function cpPrefKey(){ return 'triphub_cp_' + (CURRENT_TRIP ? CURRENT_TRIP.id : ''); }
@@ -3978,14 +4202,14 @@ function secCosaPortare(rows, tid){
     <div class="sheet p-2 p-md-3 mb-3">
       <div class="cp-addbar">
         <select class="form-select form-select-sm" id="cp_newcat" aria-label="Categoria">
-          ${cats.map(c=>`<option value="${esc(c)}"${c===CP_NEWCAT?' selected':''}>${cpIcon(c)} ${esc(c)}</option>`).join('')}
+          ${cats.map(c=>`<option value="${esc(c)}"${c===CP_NEWCAT?' selected':''}>${esc(c)}</option>`).join('')}
         </select>
         <input class="form-control form-control-sm grow" id="cp_newitem"
           placeholder="cosa serve?  es: 2x telo mare, crema solare @Marco !essenziale"
           aria-label="Nuova voce"
           onkeydown="if(event.key==='Enter'){event.preventDefault();cpAddGlobal('${jsArg(tid)}')}">
         <button class="btn btn-stamp btn-sm" onclick="cpAddGlobal('${jsArg(tid)}')">+ Aggiungi</button>
-        <button class="btn btn-ghost btn-sm" onclick="cpTemplateModal('${jsArg(tid)}')">✨ Modelli</button>
+        <button class="btn btn-ghost btn-sm" onclick="cpTemplateModal('${jsArg(tid)}')">${ico('sparkle')} Modelli</button>
       </div>
       <div class="cp-hint">separa con la virgola per più voci · <strong>2x</strong> quantità ·
         <strong>@nome</strong> a chi tocca · <strong>!essenziale</strong> priorità</div>
@@ -4013,7 +4237,7 @@ function secCosaPortare(rows, tid){
           <button class="cp-fil${CP_FILTER==='dafare'?' on':''}" onclick="cpSetFilter('dafare')">Da preparare · ${tot-done}</button>
           <button class="cp-fil${CP_FILTER==='fatti'?' on':''}" onclick="cpSetFilter('fatti')">Fatte · ${done}</button>
         </div>
-        <input class="form-control form-control-sm cp-search" type="search" placeholder="🔎 cerca nella lista"
+        <input class="form-control form-control-sm cp-search" type="search" placeholder="cerca nella lista"
           aria-label="Cerca" value="${esc(CP_Q)}" oninput="cpSearch(this.value)">
       </div>` : ''}
     </div>`;
@@ -4022,7 +4246,7 @@ function secCosaPortare(rows, tid){
     CP_CATS = [];
     return header + addBar + `<div class="sheet empty"><div class="big">La valigia è vuota</div>
       <div>Scrivi qui sopra cosa serve, oppure parti da un modello già pronto.</div>
-      <button class="btn btn-stamp mt-3" onclick="cpTemplateModal('${jsArg(tid)}')">✨ Parti da un modello</button></div>`;
+      <button class="btn btn-stamp mt-3" onclick="cpTemplateModal('${jsArg(tid)}')">${ico('sparkle')} Parti da un modello</button></div>`;
   }
 
   // raggruppa per categoria; i conteggi restano su TUTTE le voci della persona,
@@ -4053,7 +4277,7 @@ function secCosaPortare(rows, tid){
       <div class="cp-cat-head">
         <button class="cp-cat-toggle" id="cp_head_${i}" onclick="cpToggleCat(${i})"
           aria-expanded="${closed?'false':'true'}" aria-controls="cp_body_${i}">
-          <span class="cp-cat-ico">${cpIcon(cat)}</span>
+          <span class="cp-cat-ico">${ico(cpIcon(cat))}</span>
           <span class="cp-cat-name">${esc(cat)}</span>
           <span class="cp-cat-n" id="cp_catn_${i}">${dn}/${all.length}</span>
           <span class="cp-caret t-acc-chevron">
@@ -4062,7 +4286,7 @@ function secCosaPortare(rows, tid){
         </button>
         <div class="cp-cat-acts">
           <button class="icon-btn" title="Spunta tutta la categoria" onclick="cpBulk(${i},true)">✓</button>
-          <button class="icon-btn" title="Azzera la categoria" onclick="cpBulk(${i},false)">↺</button>
+          <button class="icon-btn" title="Azzera la categoria" onclick="cpBulk(${i},false)">${ico('refresh')}</button>
         </div>
       </div>
       <div class="cp-bar${pct===100?' full':''}" id="cp_bar_${i}"><i style="width:${pct}%"></i></div>
@@ -4106,9 +4330,9 @@ function cpRow(r){
     </div>
     <div class="cp-acts" onclick="event.stopPropagation()">
       <button class="icon-btn" title="Modifica" aria-label="Modifica ${esc(r.cosa||'voce')}"
-        onclick="editRowById('CosaPortare','${jsArg(r.id)}')">✎</button>
+        onclick="editRowById('CosaPortare','${jsArg(r.id)}')">${ico('pencil')}</button>
       <button class="icon-btn" title="Elimina" aria-label="Elimina ${esc(r.cosa||'voce')}"
-        onclick="delRow('CosaPortare','${jsArg(r.id)}')">🗑</button>
+        onclick="delRow('CosaPortare','${jsArg(r.id)}')">${ico('trash')}</button>
     </div>
   </div>`;
 }
@@ -4392,11 +4616,11 @@ const CATEGORIE_CONTATTO = [
   'Tour e guide','Ristorante','Attività','Assicurazione','Banca','Informazioni','Altro'
 ];
 const CNT_ICONS = {
-  'Emergenza':'🚨','Salute':'🏥','Ambasciata':'🏛️','Alloggio':'🏠','Trasporti':'🚌',
-  'Noleggio':'🚗','Tour e guide':'🧭','Ristorante':'🍽️','Attività':'⛷️',
-  'Assicurazione':'🛡️','Banca':'🏦','Informazioni':'ℹ️','Altro':'📌'
+  'Emergenza':'siren','Salute':'hospital','Ambasciata':'building','Alloggio':'home','Trasporti':'bus',
+  'Noleggio':'car','Tour e guide':'compass','Ristorante':'utensils','Attività':'ball',
+  'Assicurazione':'shield','Banca':'bank','Informazioni':'info','Altro':'pushpin'
 };
-const cntIcon = c => CNT_ICONS[String(c||'').trim()] || '📌';
+const cntIcon = c => CNT_ICONS[String(c||'').trim()] || 'pushpin';
 let CNT_FILTER = '';
 
 // Normalizza un numero: tiene solo cifre e un "+" in testa, e traduce
@@ -4427,7 +4651,7 @@ function secContatti(rows, tid){
     if(!items.length) return '';
     const sos = cat==='Emergenza';
     return `<div class="sheet p-2 p-md-3 mb-3 cnt-group" data-cat="${esc(cat)}">
-      <p class="eyebrow mb-1">${cntIcon(cat)} ${esc(cat||'Senza categoria')}</p>
+      <p class="eyebrow mb-1">${ico(cntIcon(cat))} ${esc(cat||'Senza categoria')}</p>
       ${items.map(r=>cntCard(r, sos)).join('')}
     </div>`;
   }).join('');
@@ -4436,7 +4660,7 @@ function secContatti(rows, tid){
     <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
       <p class="eyebrow mb-0">${rows.length} contatt${rows.length===1?'o':'i'}</p>
       <div class="d-flex gap-2">
-        <button class="btn btn-ghost btn-sm" onclick="cntTemplateModal('${jsArg(tid)}')">☎️ Numeri utili</button>
+        <button class="btn btn-ghost btn-sm" onclick="cntTemplateModal('${jsArg(tid)}')">${ico('phone')} Numeri utili</button>
         <button class="btn btn-stamp btn-sm" onclick="editContatto(null,'${jsArg(tid)}')">+ Aggiungi</button>
       </div>
     </div>
@@ -4444,7 +4668,7 @@ function secContatti(rows, tid){
       <input class="form-control form-control-sm" id="cntSearch" style="max-width:230px"
         placeholder="cerca nome o numero…" oninput="cntApply()">
       <span class="filter-chip${CNT_FILTER===''?' on':''}" onclick="cntFilter('')">tutti</span>
-      ${cats.filter(c=>c).map(c=>`<span class="filter-chip${CNT_FILTER===c?' on':''}" onclick="cntFilter('${jsArg(c)}')">${cntIcon(c)} ${esc(c)}</span>`).join('')}
+      ${cats.filter(c=>c).map(c=>`<span class="filter-chip${CNT_FILTER===c?' on':''}" onclick="cntFilter('${jsArg(c)}')">${ico(cntIcon(c))} ${esc(c)}</span>`).join('')}
     </div>`:''}
     ${rows.length?blocks:`<div class="sheet empty"><div class="big">Nessun contatto</div>
       <div>Metti qui i numeri che ti servirebbero di corsa: emergenze, host, taxi, assicurazione.</div></div>`}`;
@@ -4456,24 +4680,24 @@ function cntCard(r, sos){
   const q = [r.nome, r.telefono, r.indirizzo, r.note, r.categoria, r.email]
     .map(x=>String(x||'')).join(' ').toLowerCase();
   return `<div class="cnt-card${sos?' cnt-sos':''}" data-cat="${esc(String(r.categoria||'').trim())}" data-q="${esc(q)}">
-    <div class="cnt-ico">${cntIcon(r.categoria)}</div>
+    <div class="cnt-ico">${ico(cntIcon(r.categoria))}</div>
     <div class="cnt-body">
       <div class="d-flex justify-content-between align-items-start gap-2">
         <div class="cnt-name">${esc(r.nome||'—')}</div>
         <div class="text-nowrap">
-          <button class="icon-btn" title="Modifica" onclick="editContattoById('${jsArg(r.id)}')">✎</button>
-          <button class="icon-btn" title="Elimina" onclick="delRow('Contatti','${jsArg(r.id)}')">🗑</button>
+          <button class="icon-btn" title="Modifica" onclick="editContattoById('${jsArg(r.id)}')">${ico('pencil')}</button>
+          <button class="icon-btn" title="Elimina" onclick="delRow('Contatti','${jsArg(r.id)}')">${ico('trash')}</button>
         </div>
       </div>
       ${r.telefono?`<div class="cnt-meta mono">${esc(r.telefono)}</div>`:''}
-      ${r.indirizzo?`<div class="cnt-meta">📍 ${esc(r.indirizzo)}</div>`:''}
+      ${r.indirizzo?`<div class="cnt-meta">${ico('pin')} ${esc(r.indirizzo)}</div>`:''}
       ${r.note?`<div class="cnt-meta">${esc(r.note)}</div>`:''}
       <div class="cnt-actions">
-        ${tel?`<a class="cnt-act" href="${esc(tel)}">📞 chiama</a>`:''}
-        ${wa?`<a class="cnt-act" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>`:''}
-        ${r.email?`<a class="cnt-act" href="mailto:${esc(r.email)}">✉️ email</a>`:''}
-        ${map?`<a class="cnt-act" href="${esc(map)}" target="_blank" rel="noopener">📍 mappa</a>`:''}
-        ${isUrl(r.link)?`<a class="cnt-act" href="${esc(r.link)}" target="_blank" rel="noopener">🌐 sito</a>`:''}
+        ${tel?`<a class="cnt-act" href="${esc(tel)}">${ico('phone')} chiama</a>`:''}
+        ${wa?`<a class="cnt-act" href="${esc(wa)}" target="_blank" rel="noopener">${ico('comment')} WhatsApp</a>`:''}
+        ${r.email?`<a class="cnt-act" href="mailto:${esc(r.email)}">${ico('mail')} email</a>`:''}
+        ${map?`<a class="cnt-act" href="${esc(map)}" target="_blank" rel="noopener">${ico('pin')} mappa</a>`:''}
+        ${isUrl(r.link)?`<a class="cnt-act" href="${esc(r.link)}" target="_blank" rel="noopener">${ico('globe')} sito</a>`:''}
         ${r.telefono?`<button class="cnt-act" onclick="copyText('${jsArg(r.telefono)}')">⧉ copia</button>`:''}
       </div>
     </div>
@@ -4513,7 +4737,7 @@ function editContatto(record, tid){
       <div class="col-12 col-md-5"><label class="form-label">categoria</label>
         <select class="form-select" id="c_categoria">
           <option value="">— nessuna —</option>
-          ${CATEGORIE_CONTATTO.map(c=>`<option value="${esc(c)}"${r.categoria===c?' selected':''}>${cntIcon(c)} ${esc(c)}</option>`).join('')}
+          ${CATEGORIE_CONTATTO.map(c=>`<option value="${esc(c)}"${r.categoria===c?' selected':''}>${esc(c)}</option>`).join('')}
           ${(r.categoria && !CATEGORIE_CONTATTO.includes(r.categoria))?`<option value="${esc(r.categoria)}" selected>${esc(r.categoria)}</option>`:''}
         </select></div>
       <div class="col-12 col-md-7"><label class="form-label">nome</label>
@@ -4525,14 +4749,14 @@ function editContatto(record, tid){
         <input class="form-control" id="c_email" type="email" inputmode="email" value="${esc(r.email)}" placeholder="info@…"></div>
       <div class="col-12"><label class="form-label">sito o link</label>
         <div class="input-group">
-          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">🔗</span>
+          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">${ico('link')}</span>
           <input class="form-control" id="c_link" type="url" inputmode="url" value="${esc(r.link)}" placeholder="https://…"></div></div>
       <div class="col-12"><label class="form-label">indirizzo</label>
         <input class="form-control" id="c_indirizzo" value="${esc(r.indirizzo)}" placeholder="via, città"></div>
       <div class="col-12"><label class="form-label">link mappa
           <span style="font-weight:400;color:var(--muted);font-size:.7rem">— il "Condividi" di Google Maps</span></label>
         <div class="input-group">
-          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">📍</span>
+          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">${ico('pin')}</span>
           <input class="form-control" id="c_mappa_link" type="url" inputmode="url" value="${esc(r.mappa_link)}" placeholder="https://maps.app.goo.gl/…">
           <button class="btn btn-ghost" type="button" id="c_mapTest">prova</button></div></div>
       <div class="col-12"><label class="form-label">note</label>
@@ -4602,7 +4826,7 @@ function cntTemplateModal(tid){
         return `<div class="form-check py-1">
           <input class="form-check-input cnt-tpl" type="checkbox" id="ct_${i}" value="${i}" ${già?'disabled':'checked'}>
           <label class="form-check-label" for="ct_${i}">
-            <strong>${cntIcon(t.cat)} ${esc(t.nome)}</strong>${t.tel?` <span class="mono" style="font-size:.75rem">${esc(t.tel)}</span>`:''}
+            <strong>${ico(cntIcon(t.cat))} ${esc(t.nome)}</strong>${t.tel?` <span class="mono" style="font-size:.75rem">${esc(t.tel)}</span>`:''}
             ${già?'<span class="chip pick">già presente</span>':''}
             ${t.note?`<div class="cnt-meta">${esc(t.note)}</div>`:''}
           </label></div>`;
@@ -4631,10 +4855,11 @@ function cntTemplateModal(tid){
 const SEZIONI_INFO = ['Generale','Documenti','Denaro','Salute','Sicurezza','Spostamenti',
   'Comunicazioni','Clima','Cultura','Cibo','Acquisti','Altro'];
 const INF_ICONS = {
-  'Generale':'📌','Documenti':'🪪','Denaro':'💶','Salute':'🏥','Sicurezza':'🛡️','Spostamenti':'🚌',
-  'Comunicazioni':'📶','Clima':'🌡️','Cultura':'🎭','Cibo':'🍽️','Acquisti':'🛍️','Altro':'📎'
+  'Generale':'pushpin','Documenti':'idcard','Denaro':'wallet','Salute':'hospital','Sicurezza':'shield',
+  'Spostamenti':'bus','Comunicazioni':'mobile','Clima':'thermometer','Cultura':'ticket','Cibo':'utensils',
+  'Acquisti':'basket','Altro':'paperclip'
 };
-const infIcon = s => INF_ICONS[String(s||'').trim()] || '📎';
+const infIcon = s => INF_ICONS[String(s||'').trim()] || 'paperclip';
 
 const INFO_TEMPLATES = {
   'Kit essenziale': [
@@ -4680,7 +4905,7 @@ function secInfo(d, tid){
   const blocks = order.map(sez=>{
     const items = rows.filter(r=>String(r.sezione||'Generale').trim()===sez);
     return `<div class="sheet p-2 p-md-3 mb-3">
-      <p class="eyebrow mb-1">${infIcon(sez)} ${esc(sez)}</p>
+      <p class="eyebrow mb-1">${ico(infIcon(sez))} ${esc(sez)}</p>
       ${items.map(r=>`<div class="inf-row">
         <div class="inf-key">${esc(r.chiave||'—')}</div>
         <div class="inf-val${String(r.valore||'').trim()?'':' vuoto'}" id="iv_${esc(r.id)}"
@@ -4689,9 +4914,9 @@ function secInfo(d, tid){
              onkeydown="if(event.key==='Enter'){event.preventDefault();infoEditVal('${jsArg(r.id)}')}"
         >${String(r.valore||'').trim()?esc(r.valore):'da compilare'}</div>
         <div class="text-nowrap">
-          ${isUrl(r.link)?`<a class="icon-btn" href="${esc(r.link)}" target="_blank" rel="noopener" title="Apri il link">🔗</a>`:''}
-          <button class="icon-btn" title="Modifica" onclick="editInfoById('${jsArg(r.id)}')">✎</button>
-          <button class="icon-btn" title="Elimina" onclick="delRow('InfoDest','${jsArg(r.id)}')">🗑</button>
+          ${isUrl(r.link)?`<a class="icon-btn" href="${esc(r.link)}" target="_blank" rel="noopener" title="Apri il link">${ico('link')}</a>`:''}
+          <button class="icon-btn" title="Modifica" onclick="editInfoById('${jsArg(r.id)}')">${ico('pencil')}</button>
+          <button class="icon-btn" title="Elimina" onclick="delRow('InfoDest','${jsArg(r.id)}')">${ico('trash')}</button>
         </div></div>`).join('')}
     </div>`;
   }).join('');
@@ -4700,7 +4925,7 @@ function secInfo(d, tid){
     <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
       <p class="eyebrow mb-0">informazioni utili sul posto</p>
       <div class="d-flex gap-2">
-        <button class="btn btn-ghost btn-sm" onclick="infoTemplateModal('${jsArg(tid)}')">📋 Modelli</button>
+        <button class="btn btn-ghost btn-sm" onclick="infoTemplateModal('${jsArg(tid)}')">${ico('clipboard')} Modelli</button>
         <button class="btn btn-stamp btn-sm" onclick="editInfo(null,'${jsArg(tid)}')">+ Aggiungi</button>
       </div>
     </div>
@@ -4708,7 +4933,7 @@ function secInfo(d, tid){
       <div class="row g-2 align-items-end">
         <div class="col-6 col-md-3"><label class="form-label">sezione</label>
           <select class="form-select form-select-sm" id="inf_sez">
-            ${SEZIONI_INFO.map(s=>`<option value="${esc(s)}"${s===INF_LAST_SEZ?' selected':''}>${infIcon(s)} ${esc(s)}</option>`).join('')}
+            ${SEZIONI_INFO.map(s=>`<option value="${esc(s)}"${s===INF_LAST_SEZ?' selected':''}>${esc(s)}</option>`).join('')}
           </select></div>
         <div class="col-6 col-md-3"><label class="form-label">voce</label>
           <input class="form-control form-control-sm" id="inf_key" placeholder="es. Valuta"
@@ -4783,7 +5008,7 @@ function editInfo(record, tid){
     <div class="row g-2">
       <div class="col-12 col-md-5"><label class="form-label">sezione</label>
         <select class="form-select" id="i_sezione">
-          ${SEZIONI_INFO.map(s=>`<option value="${esc(s)}"${r.sezione===s?' selected':''}>${infIcon(s)} ${esc(s)}</option>`).join('')}
+          ${SEZIONI_INFO.map(s=>`<option value="${esc(s)}"${r.sezione===s?' selected':''}>${esc(s)}</option>`).join('')}
           ${(r.sezione && !SEZIONI_INFO.includes(r.sezione))?`<option value="${esc(r.sezione)}" selected>${esc(r.sezione)}</option>`:''}
         </select></div>
       <div class="col-12 col-md-7"><label class="form-label">voce</label>
@@ -4792,7 +5017,7 @@ function editInfo(record, tid){
         <textarea class="form-control" id="i_valore" rows="3" placeholder="es. Tipo C e F, 230V — servono adattatori dall'Italia">${esc(r.valore)}</textarea></div>
       <div class="col-12"><label class="form-label">link di approfondimento</label>
         <div class="input-group">
-          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">🔗</span>
+          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">${ico('link')}</span>
           <input class="form-control" id="i_link" type="url" inputmode="url" value="${esc(r.link)}" placeholder="https://…"></div></div>
     </div>`;
   $('#mSave').onclick = ()=> withBtnLoading($('#mSave'), 'Salvo…', async ()=>{
@@ -5195,7 +5420,7 @@ function editRow(sheet, record, tid){
       return `<div class="mb-2"><label class="form-label">codice di accesso
         <span style="font-weight:400;color:var(--muted);font-size:.7rem">— con questo si entra SOLO in questo viaggio</span></label>
         <div class="input-group">
-          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">🔑</span>
+          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">${ico('key')}</span>
           <input class="form-control mono" id="f_codice" value="${esc(v)}" placeholder="lascia vuoto: lo genero io">
           <button class="btn btn-ghost" type="button" onclick="genCodeInto()">genera</button>
         </div></div>`;
@@ -5261,7 +5486,7 @@ function editRow(sheet, record, tid){
     if(LINK_FIELDS.includes(f)){
       return `<div class="mb-2"><label class="form-label">${esc(lbl(f))}</label>
         <div class="input-group">
-          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">🔗</span>
+          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">${ico('link')}</span>
           <input class="form-control" id="f_${f}" type="url" value="${esc(v)}" placeholder="https://…" inputmode="url">
         </div></div>`;
     }
@@ -5477,7 +5702,7 @@ function editAlloggio(record, tid){
         </div></div>
       <div class="col-12 col-md-8"><label class="form-label">link annuncio</label>
         <div class="input-group">
-          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">🔗</span>
+          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">${ico('link')}</span>
           <input class="form-control" id="a_link" type="url" inputmode="url" value="${esc(r.link)}" placeholder="https://…">
         </div></div>
       <div class="col-12 col-md-4"><label class="form-label">n° prenotazione</label>
@@ -5486,7 +5711,7 @@ function editAlloggio(record, tid){
 
     <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
       <span class="eyebrow mb-0">Soggiorno</span>
-      <button type="button" class="quick-chip" id="a_allTrip">⇱ tutto il viaggio</button>
+      <button type="button" class="quick-chip" id="a_allTrip">${ico('calendar')} tutto il viaggio</button>
       <span class="mono" id="a_dateWarn" style="font-size:.7rem;color:var(--stamp)"></span>
     </div>
     <div class="row g-2 mb-3">
@@ -5527,7 +5752,7 @@ function editAlloggio(record, tid){
       <div class="col-12"><label class="form-label">link mappa
           <span style="font-weight:400;color:var(--muted);font-size:.7rem">— incolla qui il "Condividi" di Google Maps</span></label>
         <div class="input-group">
-          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">📍</span>
+          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">${ico('pin')}</span>
           <input class="form-control" id="a_mappa_link" type="url" inputmode="url"
             value="${esc(r.mappa_link)}" placeholder="https://maps.app.goo.gl/…">
           <button class="btn btn-ghost" type="button" id="a_mapTest">prova</button>
@@ -5629,9 +5854,9 @@ function algMapHint(){
   const h = $('#a_mapHint'); if(!h) return;
   const link = $('#a_mappa_link') ? $('#a_mappa_link').value.trim() : '';
   const ind  = $('#a_indirizzo') ? $('#a_indirizzo').value.trim() : '';
-  if(isUrl(link)) h.textContent = '→ il pulsante 📍 aprirà esattamente questo punto';
-  else if(link)   h.textContent = '⚠️ non sembra un link: verrà usato come testo da cercare';
-  else if(ind)    h.textContent = '→ senza link, il pulsante 📍 cercherà l\'indirizzo su Maps';
+  if(isUrl(link)) h.textContent = '→ il pulsante mappa aprirà esattamente questo punto';
+  else if(link)   h.textContent = '⚠ non sembra un link: verrà usato come testo da cercare';
+  else if(ind)    h.textContent = '→ senza link, il pulsante mappa cercherà l\'indirizzo su Maps';
   else            h.textContent = '';
 }
 
@@ -5643,8 +5868,8 @@ function algDatesChanged(){
   const s = toISODate(t.data_inizio), e = toISODate(t.data_fine);
   const w = $('#a_dateWarn');
   if(w){
-    if(ci && co && toISODate(co) <= toISODate(ci)) w.textContent = '⚠️ check-out prima del check-in';
-    else if(s && e && ci && co && (toISODate(ci)<s || toISODate(co)>e)) w.textContent = '⚠️ fuori dal periodo del viaggio';
+    if(ci && co && toISODate(co) <= toISODate(ci)) w.textContent = '⚠ check-out prima del check-in';
+    else if(s && e && ci && co && (toISODate(ci)<s || toISODate(co)>e)) w.textContent = '⚠ fuori dal periodo del viaggio';
     else w.textContent = '';
   }
   algRecalc('notti');
@@ -5823,7 +6048,7 @@ function editVolo(group, tid){
           <input class="form-control" id="v_totale" type="text" inputmode="decimal" value="${VOL.totale!==''?esc(fmtNumIT(VOL.totale)):''}" placeholder="0,00"></div></div>
       <div class="col-6 col-md-4"><label class="form-label">bagagli <span style="font-weight:400;color:var(--muted);font-size:.7rem">— supplemento</span></label>
         <div class="input-group">
-          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">🧳</span>
+          <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">${ico('suitcase')}</span>
           <input class="form-control" id="v_bagtot" type="text" inputmode="decimal" value="${VOL.bagTot!==''?esc(fmtNumIT(VOL.bagTot)):''}" placeholder="0,00"></div></div>
       <div class="col-12 col-md-4"><label class="form-label">a testa <span style="font-weight:400;color:var(--muted);font-size:.7rem">— auto</span></label>
         <div class="input-group">
@@ -5959,20 +6184,20 @@ function volDirBlock(d){
         value="${VOL.tot[d]!==''?esc(fmtNumIT(VOL.tot[d])):''}" placeholder="volo">
     </div>
     <div class="input-group input-group-sm" style="max-width:140px">
-      <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">🧳</span>
+      <span class="input-group-text" style="background:var(--paper-2);border-color:var(--line)">${ico('suitcase')}</span>
       <input class="form-control" id="v_bagc_${dk(d)}" type="text" inputmode="decimal"
         value="${VOL.bagc[d]!==''?esc(fmtNumIT(VOL.bagc[d])):''}" placeholder="bagagli">
     </div>` : '';
   return `<div class="dir-edit mb-3${d==='Ritorno'?' rit':''}">
     <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-      <span class="eyebrow mb-0">${d==='Ritorno'?'🛬':'🛫'} ${d}</span>
+      <span class="eyebrow mb-0">${ico(d==='Ritorno'?'landing':'takeoff')} ${d}</span>
       <div class="d-flex align-items-center gap-2 flex-wrap">
         ${price}
         <div class="form-check mb-0">
           <input class="form-check-input" type="checkbox" id="v_bag_${dk(d)}" ${VOL.bag[d]?'checked':''}>
-          <label class="form-check-label" for="v_bag_${dk(d)}" style="font-size:.8rem">🧳 già incluso</label>
+          <label class="form-check-label" for="v_bag_${dk(d)}" style="font-size:.8rem">${ico('suitcase')} già incluso</label>
         </div>
-        ${(d==='Ritorno'&&VOL.ar)?`<button class="btn btn-ghost btn-sm" type="button" data-mirror="1" title="Ricopia specchiando l'andata">⇄ specchia</button>`:''}
+        ${(d==='Ritorno'&&VOL.ar)?`<button class="btn btn-ghost btn-sm" type="button" data-mirror="1" title="Ricopia specchiando l'andata">${ico('merge')} specchia</button>`:''}
         <button class="btn btn-ghost btn-sm" type="button" data-add="${d}">+ scalo</button>
       </div>
     </div>
@@ -5987,7 +6212,7 @@ function volLegCard(d,L,i,total){
   return scalo + `<div class="sheet p-2 p-md-3 mb-2" style="background:#fdfbf5">
     <div class="d-flex justify-content-between align-items-center mb-2">
       <span class="chip">tratta ${i+1}</span>
-      ${total>1?`<button class="icon-btn" type="button" data-del="${d}|${i}" title="Rimuovi tratta">🗑</button>`:''}
+      ${total>1?`<button class="icon-btn" type="button" data-del="${d}|${i}" title="Rimuovi tratta">${ico('trash')}</button>`:''}
     </div>
     <div class="row g-2">
       <div class="col-6 col-md-3"><label class="form-label">da</label>
@@ -6325,8 +6550,8 @@ async function openRubrica(pick){
               ${r.tipo_doc?esc(r.tipo_doc):''}${r.scadenza_doc?' · scad. '+toITDate(r.scadenza_doc):''}${r.telefono?' · '+esc(r.telefono):''}</div>
           </label>
           <div class="text-nowrap">
-            <button class="icon-btn" title="Modifica" onclick="editRowById('Rubrica','${jsArg(r.id)}')">✎</button>
-            <button class="icon-btn" title="Elimina dalla rubrica" onclick="delRow('Rubrica','${jsArg(r.id)}')">🗑</button>
+            <button class="icon-btn" title="Modifica" onclick="editRowById('Rubrica','${jsArg(r.id)}')">${ico('pencil')}</button>
+            <button class="icon-btn" title="Elimina dalla rubrica" onclick="delRow('Rubrica','${jsArg(r.id)}')">${ico('trash')}</button>
           </div>
         </div>`;
       }).join('')}
@@ -6367,24 +6592,24 @@ async function addFromRubrica(){
 function printDossier(){
   ensureModal();
   $('#mTitle').textContent = 'Dossier di viaggio (PDF)';
-  $('#mSave').textContent = '🖨 Crea il PDF';
+  $('#mSave').textContent = 'Crea il PDF';
   $('#mBody').innerHTML = `
     <p style="font-size:.9rem;color:var(--ink-soft)">
       Preparo un documento con tutto l'essenziale. Poi il browser ti chiederà dove stamparlo:
       scegli <strong>"Salva come PDF"</strong>.</p>
     <div class="sheet p-3">
-      ${[['pd_voli','✈️ Voli scelti (con codici di prenotazione)',true],
-         ['pd_alloggi','🏠 Alloggi scelti e indirizzi',true],
-         ['pd_budget','💶 Budget e quote per persona',true],
-         ['pd_conti','🧾 Conti: movimenti, saldi e bonifici',true],
-         ['pd_part','👥 Elenco partecipanti',true],
-         ['pd_att','📅 Programma delle attività',true],
-         ['pd_cont','☎️ Contatti utili',true],
-         ['pd_info','ℹ️ Info destinazione',true],
-         ['pd_cp','🧳 Lista cosa portare',false]
-        ].map(([id,label,on])=>`<div class="form-check">
+      ${[['pd_voli','plane','Voli scelti (con codici di prenotazione)',true],
+         ['pd_alloggi','home','Alloggi scelti e indirizzi',true],
+         ['pd_budget','wallet','Budget e quote per persona',true],
+         ['pd_conti','receipt','Conti: movimenti, saldi e bonifici',true],
+         ['pd_part','users','Elenco partecipanti',true],
+         ['pd_att','calendar','Programma delle attività',true],
+         ['pd_cont','phone','Contatti utili',true],
+         ['pd_info','info','Info destinazione',true],
+         ['pd_cp','suitcase','Lista cosa portare',false]
+        ].map(([id,icona,label,on])=>`<div class="form-check">
           <input class="form-check-input" type="checkbox" id="${id}" ${on?'checked':''}>
-          <label class="form-check-label" for="${id}">${label}</label></div>`).join('')}
+          <label class="form-check-label" for="${id}">${ico(icona)} ${esc(label)}</label></div>`).join('')}
     </div>`;
   $('#mSave').onclick = ()=>{
     const o = {};
@@ -6417,7 +6642,7 @@ function buildDossier(o){
   </div>`);
 
   if(o.voli){
-    out.push(`<div class="pd-sec"><h2>✈️ Voli</h2>${
+    out.push(`<div class="pd-sec"><h2>${ico('plane')} Voli</h2>${
       chosen.length ? chosen.map(k=>{
         const legs = groups[k];
         const pnr = groupPnr(legs), bag = groupBag(legs);
@@ -6427,19 +6652,19 @@ function buildDossier(o){
           ${pnr?`<div class="pd-row"><span class="pd-k">prenotazione</span><span class="pd-mono"><strong>${esc(pnr)}</strong></span></div>`:''}
           ${groupDirs(legs).map(dd=>{
             const ls = legsOfDir(legs, dd);
-            return `<div style="margin-top:4px"><div class="pd-day">${dd==='Ritorno'?'🛬':'🛫'} ${dd} — ${toITDateLong(ls[0].data_part)}</div>
+            return `<div style="margin-top:4px"><div class="pd-day">${ico(dd==='Ritorno'?'landing':'takeoff')} ${dd} — ${toITDateLong(ls[0].data_part)}</div>
               ${ls.map((l,i)=>`<div class="pd-row"><span class="pd-mono">${esc(toHM(l.ora_part)||'--:--')} ${esc(l.da||'?')} → ${esc(l.a||'?')} ${esc(toHM(l.ora_arr)||'--:--')}${arrDayShift(l)?' (+1)':''}</span>
                 <span class="pd-note">${esc(l.compagnia||'')} ${esc(l.n_volo||'')}</span></div>
                 ${i<ls.length-1?`<div class="pd-note">↳ scalo a ${esc(ls[i+1].da||'?')}${(()=>{const m=rowScaloMins(l,ls[i+1]);return m!=null?' · '+fmtDur(m):'';})()}</div>`:''}`).join('')}
               </div>`;
           }).join('')}
-          ${legs.some(l=>truthy(l.bagaglio))?`<div class="pd-note">🧳 bagaglio in stiva incluso</div>`:''}`);
+          ${legs.some(l=>truthy(l.bagaglio))?`<div class="pd-note">${ico('suitcase')} bagaglio in stiva incluso</div>`:''}`);
       }).join('') : `<div class="pd-note">Nessun volo selezionato.</div>`
     }</div>`);
   }
 
   if(o.alloggi){
-    out.push(`<div class="pd-sec"><h2>🏠 Alloggi</h2>${
+    out.push(`<div class="pd-sec"><h2>${ico('home')} Alloggi</h2>${
       alloggi.length ? alloggi.map(a=>{
         const href = mapsHref(a);
         return pdBox(`
@@ -6447,7 +6672,7 @@ function buildDossier(o){
             <span class="pd-mono">${eur(a.totale)}</span></div>
           <div class="pd-row"><span class="pd-mono">${toITDate(a.checkin)} ${esc(toHM(a.ora_checkin)||'')} → ${toITDate(a.checkout)} ${esc(toHM(a.ora_checkout)||'')}</span>
             <span class="pd-note">${algNights(a)} notti</span></div>
-          ${a.indirizzo?`<div class="pd-note">📍 ${esc(a.indirizzo)}</div>`:''}
+          ${a.indirizzo?`<div class="pd-note">${ico('pin')} ${esc(a.indirizzo)}</div>`:''}
           ${href?`<div class="pd-note"><a href="${esc(href)}">${esc(href.length>60?href.slice(0,60)+'…':href)}</a></div>`:''}
           ${a.pnr?`<div class="pd-row"><span class="pd-k">prenotazione</span><span class="pd-mono"><strong>${esc(a.pnr)}</strong></span></div>`:''}
           ${a.note?`<div class="pd-note">${esc(a.note)}</div>`:''}`);
@@ -6456,7 +6681,7 @@ function buildDossier(o){
   }
 
   if(o.budget){
-    out.push(`<div class="pd-sec"><h2>💶 Budget</h2>${pdBox(`
+    out.push(`<div class="pd-sec"><h2>${ico('wallet')} Budget</h2>${pdBox(`
       <div class="pd-row"><span>Alloggio</span><span class="pd-mono">${eur(b.alloggio)}</span></div>
       <div class="pd-row"><span>Voli${b.voliBagagli?` (di cui ${eur(b.voliBagagli)} bagagli)`:''}</span><span class="pd-mono">${eur(b.voli)}</span></div>
       <div class="pd-row"><span>Spese extra</span><span class="pd-mono">${eur(b.spese)}</span></div>
@@ -6474,7 +6699,7 @@ function buildDossier(o){
       const segno = v => v > 0.005 ? 'deve ricevere ' + eur(v)
                       : v < -0.005 ? 'deve dare ' + eur(-v) : 'in pari';
       const mov = st.movimenti.filter(m=>m.valido);
-      out.push(`<div class="pd-sec"><h2>🧾 Conti</h2>${pdBox(`
+      out.push(`<div class="pd-sec"><h2>${ico('receipt')} Conti</h2>${pdBox(`
         <div class="pd-row"><span>Costo del viaggio</span><span class="pd-mono">${eur(c.costo)}</span></div>
         <div class="pd-row"><span>Già usciti</span><span class="pd-mono">${eur(c.uscito)}</span></div>
         <div class="pd-row"><strong>Ancora da pagare</strong><span class="pd-mono"><strong>${eur(c.daPagare)}</strong></span></div>`)}
@@ -6494,7 +6719,7 @@ function buildDossier(o){
   }
 
   if(o.part && people.length){
-    out.push(`<div class="pd-sec"><h2>👥 Partecipanti</h2>${pdBox(
+    out.push(`<div class="pd-sec"><h2>${ico('users')} Partecipanti</h2>${pdBox(
       people.map(p=>`<div class="pd-row"><span>${esc(pName(p))}${p.data_nascita?` <span class="pd-note">${toITDate(p.data_nascita)}</span>`:''}</span>
         <span class="pd-mono">${p.scadenza_doc ? esc(p.tipo_doc||'documento')+' · scad. '+toITDate(p.scadenza_doc) : esc(p.telefono||'')}</span></div>`).join('')
     )}</div>`);
@@ -6512,7 +6737,7 @@ function buildDossier(o){
     const item = r=>`<div class="pd-row"><span>${r.ora?`<span class="pd-mono">${esc(toHM(r.ora))}</span> `:''}${esc(r.attivita||'')}${truthy(r.prenotazione_req)&&!truthy(r.confermata)?' <span class="pd-note">(da prenotare)</span>':''}</span>
         <span class="pd-note">${esc(r.posizione||'')}${num(r.costo)?' · '+eur(r.costo):''}</span></div>`;
     if(withDate.length || noDate.length){
-      out.push(`<div class="pd-sec"><h2>📅 Programma</h2>
+      out.push(`<div class="pd-sec"><h2>${ico('calendar')} Programma</h2>
         ${Object.keys(byDay).map(k=>pdBox(`<div class="pd-day">${toITDateLong(k)}</div>${byDay[k].map(item).join('')}`)).join('')}
         ${noDate.length?pdBox(`<div class="pd-day">Da collocare</div>${noDate.map(item).join('')}`):''}
       </div>`);
@@ -6520,7 +6745,7 @@ function buildDossier(o){
   }
 
   if(o.cont && (d.Contatti||[]).length){
-    out.push(`<div class="pd-sec"><h2>☎️ Contatti utili</h2>${pdBox(
+    out.push(`<div class="pd-sec"><h2>${ico('phone')} Contatti utili</h2>${pdBox(
       (d.Contatti||[]).slice().sort((a,b)=>{
         const w = x => String(x.categoria||'').trim()==='Emergenza' ? 0 : 1;
         return w(a)-w(b) || String(a.categoria||'').localeCompare(String(b.categoria||''),'it');
@@ -6541,7 +6766,7 @@ function buildDossier(o){
   if(o.cp && (d.CosaPortare||[]).length){
     const byCat = {};
     (d.CosaPortare||[]).forEach(r=>{ const k=String(r.categoria||'Varie').trim()||'Varie'; (byCat[k]=byCat[k]||[]).push(r); });
-    out.push(`<div class="pd-sec pd-break"><h2>🧳 Cosa portare</h2><div class="pd-cols">${
+    out.push(`<div class="pd-sec pd-break"><h2>${ico('suitcase')} Cosa portare</h2><div class="pd-cols">${
       Object.keys(byCat).sort((a,b)=>a.localeCompare(b,'it')).map(cat=>`<div class="pd-box">
         <div class="pd-day">${esc(cat)}</div>
         ${byCat[cat].map(r=>`<div>${truthy(r.spuntato)?'☑':'☐'} ${esc(r.cosa||'')}${Math.round(num(r.qta))>1?' ×'+Math.round(num(r.qta)):''}${r.chi&&String(r.chi).toLowerCase()!=='tutti'?` <span class="pd-note">(${esc(r.chi)})</span>`:''}</div>`).join('')}
@@ -6656,7 +6881,7 @@ function buildICS(d, trip){
       if(fine > 23*60+59) endHM = minToHM(fine - 24*60);
     }
     ev.push(icsEvent('cdf-'+r.id, iso, hm, endISO, endHM,
-      tipoIcon(r.tipo) + ' ' + (r.attivita||'Attività'),
+      r.attivita || 'Attività',
       r.posizione || '',
       [r.note||'', truthy(r.prenotazione_req)&&!truthy(r.confermata)?'da prenotare':''].filter(Boolean).join(' · ')));
   });
@@ -6875,7 +7100,7 @@ function cmtBtn(su, suId, titolo){
   return `<button class="icon-btn cmt-btn${n?' has':''}"
     title="${n ? n+(n===1?' commento':' commenti') : 'Commenta'}"
     onclick="openCommenti('${jsArg(su)}','${jsArg(suId)}','${jsArg(titolo||'')}')"
-    >💬${n?`<span class="cmt-n">${n}</span>`:''}</button>`;
+    >${ico('comment')}${n?`<span class="cmt-n">${n}</span>`:''}</button>`;
 }
 
 function cmtQuando(iso){
@@ -6891,7 +7116,7 @@ function cmtQuando(iso){
 
 function openCommenti(su, suId, titolo){
   ensureModal();
-  $('#mTitle').textContent = titolo ? ('💬 ' + titolo) : '💬 Commenti';
+  $('#mTitle').textContent = titolo ? titolo : 'Commenti';
   cmtRender(su, suId, titolo);
   $('#mSave').textContent = 'Invia';
   $('#mSave').onclick = ()=> withBtnLoading($('#mSave'), 'Invio…', ()=>cmtInvia(su, suId, titolo));
@@ -6914,7 +7139,7 @@ function cmtRender(su, suId, titolo){
       <div class="cmt-head">
         <span class="cmt-chi">${esc(firma(c))}</span>
         <span class="cmt-quando">${esc(cmtQuando(c.data))}</span>
-        ${mio(c)?`<button class="cmt-del" title="Elimina" onclick="cmtElimina('${jsArg(c.id)}','${jsArg(su)}','${jsArg(suId)}','${jsArg(titolo||'')}')">🗑</button>`:''}
+        ${mio(c)?`<button class="cmt-del" title="Elimina" onclick="cmtElimina('${jsArg(c.id)}','${jsArg(su)}','${jsArg(suId)}','${jsArg(titolo||'')}')">${ico('trash')}</button>`:''}
       </div>
       <div class="cmt-testo">${esc(c.testo||'')}</div>
     </div>`).join('')
@@ -7038,7 +7263,7 @@ function bachecaBox(){
   return `
     <div class="sheet p-3 mb-3">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 ${n?'mb-2':''}">
-        <p class="eyebrow mb-0">📌 Bacheca${n?` · ${n}`:''}</p>
+        <p class="eyebrow mb-0">${ico('pushpin')} Bacheca${n?` · ${n}`:''}</p>
         <button class="btn btn-ghost btn-sm"
           onclick="openCommenti('Viaggi','${jsArg(CURRENT_TRIP.id)}','Bacheca del viaggio')">
           ${n?'apri la discussione':'scrivi il primo messaggio'}</button>
@@ -7074,23 +7299,23 @@ function tourMark(){ try{ localStorage.setItem(tourKey(), '1'); }catch(_){} }
 function tourStepsAdmin(){
   const nTrips = (TRIPS_CACHE || []).length;
   return [
-    { art:'🧭', title:'Benvenuto in TripHub',
+    { art:'compass', title:'Benvenuto in TripHub',
       text:`Qui organizzi un viaggio di gruppo dall'inizio alla fine: voli, alloggi,
         spese, valigia e contatti in un posto solo. I dati stanno sul <strong>tuo</strong>
         foglio Google, non su un servizio esterno.
         <br><br>La visita dura un minuto. Puoi saltarla e riaprirla quando vuoi dal menu ⋯.` },
-    { art:'📋', title:'Tutto parte da un viaggio',
+    { art:'clipboard', title:'Tutto parte da un viaggio',
       text:`Ogni viaggio è un contenitore con le sue sezioni. Crei il viaggio con
         destinazione e date, poi riempi il resto man mano che le cose si decidono.
         <br><br>Le date iniziali possono essere approssimative: quando scegli un volo,
         TripHub si accorge della differenza e ti propone di allinearle.`,
       action: nTrips ? null : { label:'Crea il primo viaggio', fn:()=>editTrip() } },
-    { art:'🔑', title:'Un codice per ogni viaggio',
+    { art:'key', title:'Un codice per ogni viaggio',
       text:`Ogni viaggio ha un codice di accesso. Lo dai ai compagni di viaggio e loro
         entrano vedendo <strong>solo quel viaggio</strong>: non l'elenco degli altri,
         non la rubrica, non i backup.
         <br><br>Il tuo codice invece apre tutto. Tienilo per te.` },
-    { art:'✈️', title:'Prima le opzioni, poi la scelta',
+    { art:'plane', title:'Prima le opzioni, poi la scelta',
       text:`Voli e alloggi funzionano a opzioni: ne inserisci quante ne vuoi e le
         confronti fianco a fianco. Quando decidete, premi <strong>Scegli</strong>.
         <ul>
@@ -7098,7 +7323,7 @@ function tourStepsAdmin(){
           <li>Scegliere un volo deseleziona le altre andate</li>
           <li>Le quote per persona si ricalcolano da sole</li>
         </ul>` },
-    { art:'🖨', title:'Da portarsi dietro',
+    { art:'printer', title:'Da portarsi dietro',
       text:`Il pulsante <strong>PDF</strong> genera un dossier con voli, indirizzi,
         codici di prenotazione e numeri utili: funziona anche senza rete, in aeroporto.
         <br><br>Dal menu ⋯ puoi scaricare un backup completo in JSON.` }
@@ -7108,21 +7333,21 @@ function tourStepsAdmin(){
 function tourStepsTrip(){
   const dest = (CURRENT_TRIP && (CURRENT_TRIP.destinazione || CURRENT_TRIP.nome)) || 'il viaggio';
   return [
-    { art:'🧭', title:'Benvenuto a bordo',
+    { art:'compass', title:'Benvenuto a bordo',
       text:`Questo è il piano di <strong>${esc(dest)}</strong>. Trovi voli, alloggio,
         spese e tutto il resto già organizzato — e puoi modificarlo anche tu.
         <br><br>Un minuto per orientarti, poi sei autonomo.` },
-    { art:'📱', title:'Le sezioni',
+    { art:'mobile', title:'Le sezioni',
       text:`Dal telefono le sezioni principali stanno nella barra in basso, il resto
         sotto <strong>Altro</strong>. Da computer sono nella colonna a sinistra.
         <br><br>Il pallino arancione su una sezione significa che manca ancora
         una decisione: nessun volo scelto, nessun alloggio confermato.` },
-    { art:'🧳', title:'La tua valigia',
+    { art:'suitcase', title:'La tua valigia',
       text:`In <strong>Valigia</strong> scegli il tuo nome in alto: vedrai le voci
         che riguardano te. Tocca una riga per spuntarla.
         <br><br>Per aggiungere in fretta: <code>2x telo mare @Marco !essenziale</code>
         crea la voce già completa di quantità, destinatario e priorità.` },
-    { art:'🖨', title:'Portalo offline',
+    { art:'printer', title:'Portalo offline',
       text:`Il pulsante <strong>PDF</strong> genera un documento con voli, indirizzi
         e numeri utili. Salvalo sul telefono prima di partire: in aeroporto la rete
         è l'ultima cosa su cui contare.` }
@@ -7172,7 +7397,7 @@ function tourGo(i){
   const s = TOUR.steps[TOUR.i];
   const last = TOUR.i === TOUR.steps.length-1;
 
-  $('#tourArt').textContent  = s.art || '';
+  $('#tourArt').innerHTML    = s.art ? ico(s.art, 'ico-xl') : '';
   $('#tourTitle').textContent = s.title;
   $('#tourText').innerHTML    = s.text;
 
@@ -7220,7 +7445,7 @@ async function boot(){
     const bar = $('#demobar'); if(bar) bar.classList.add('show');
   }
   if(!DEMO && API_URL.includes('INCOLLA_QUI')){
-    $('#app').innerHTML = `<div class="sheet p-4 m-4"><h2>⚙️ Configurazione mancante</h2>
+    $('#app').innerHTML = `<div class="sheet p-4 m-4"><h2>Configurazione mancante</h2>
       <p>Apri <code>index.html</code> e incolla l'URL della Web App in <code>API_URL</code>.</p></div>`;
     return;
   }

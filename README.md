@@ -107,14 +107,22 @@ mano. Quattro transizioni CSS vengono dal catalogo [transitions.dev](https://tra
 e sono incollate verbatim in `style.css`: solo i colori sono riportati sui token di
 TripHub, la taratura del movimento è quella originale.
 
+Le icone sono uno **sprite SVG inline** in cima a `index.html`: una settantina di
+`<symbol>` disegnati a tratto su `currentColor`, quindi prendono il colore del
+contesto in cui stanno (inchiostro, timbro, rosso, verde) invece di portarsi
+dietro il proprio. Si usano con `ico('nome')` e non costano nessuna richiesta di
+rete. I tipi di attività, le categorie della valigia e quelle dei contatti sono
+mappati **molti-a-uno** sullo stesso set: un vocabolario visivo controllato legge
+meglio di una collezione di disegni scollegati.
+
 | File | | |
 |---|---:|---|
-| [`index.html`](index.html) | 6.600 righe | tutta la SPA: routing, viste, form, PDF, ICS, demo |
-| [`Codice.gs`](Codice.gs) | 1.330 righe | Web App Apps Script: CRUD, controllo accessi, batch, promemoria email |
-| [`style.css`](style.css) | 585 righe | |
-| [`test.html`](test.html) | 350 righe | i test, senza framework |
+| [`index.html`](index.html) | 7.470 righe | tutta la SPA: routing, viste, form, PDF, ICS, demo |
+| [`Codice.gs`](Codice.gs) | 1.410 righe | Web App Apps Script: CRUD, controllo accessi, batch, promemoria email |
+| [`style.css`](style.css) | 900 righe | lo sprite delle icone sta invece in `index.html` |
+| [`test.html`](test.html) | 480 righe | i test, senza framework |
 
-### Perché un solo file da 6.600 righe
+### Perché un solo file da 7.470 righe
 
 È una scelta, non una resa. Il pregio di questo progetto è che si aggiorna
 copiando un file: niente `node_modules`, niente bundler, niente pipeline che fra
@@ -215,9 +223,9 @@ python -m http.server 8000
 I test non hanno framework né dipendenze: la pagina carica `index.html?demo` in un
 iframe e verifica le funzioni pure contro il suo `window`. Coprono conversioni di
 date e durate, il conguaglio dei debiti, il suggeritore di orari, la generazione
-ICS, i commenti, le giornate sovraccariche e la validazione dei link. Sono **116** e
-sono stati verificati con
-quattro mutazioni deliberate del codice, per assicurarsi che sappiano fallire.
+ICS, i commenti, le giornate sovraccariche, le icone e la validazione dei link.
+Sono **128** e sono stati verificati con quattro mutazioni deliberate del codice,
+per assicurarsi che sappiano fallire.
 
 ---
 
