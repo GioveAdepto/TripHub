@@ -1,5 +1,7 @@
 # TripHub
 
+[![test](https://github.com/GioveAdepto/TripHub/actions/workflows/test.yml/badge.svg)](https://github.com/GioveAdepto/TripHub/actions/workflows/test.yml)
+
 Organizzare un viaggio di gruppo significa tenere insieme voli, alloggi, chi ha
 anticipato cosa e cosa si fa una volta arrivati. Di solito finisce in tre chat
 diverse e un foglio Excel che apre solo chi l'ha fatto.
@@ -219,6 +221,14 @@ python -m http.server 8000
   la rete passa da `api()`, quindi la modalità demo è un intercettore su
   quell'unica funzione. Serve anche per sviluppare senza toccare il foglio vero.
 - `http://localhost:8000/test.html` — i test.
+
+In CI girano da soli a ogni push e su ogni pull request
+([`.github/workflows/test.yml`](.github/workflows/test.yml)): un server statico
+scritto in venti righe di `node:http`, Chromium via Playwright, e il verdetto
+letto dalla pagina. Prima della suite il workflow prova a compilare
+`Codice.gs`, perche' su Apps Script un errore di sintassi lo scopriresti solo
+incollandolo. Playwright vive solo nella CI: quello che viene pubblicato
+restano i file statici, senza nessun passo di build.
 
 I test non hanno framework né dipendenze: la pagina carica `index.html?demo` in un
 iframe e verifica le funzioni pure contro il suo `window`. Coprono conversioni di
