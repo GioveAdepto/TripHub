@@ -373,6 +373,36 @@ describe('giornate troppo piene', ()=>{
   eq('giorno vuoto, nessun avviso', W.cdfAvvisiGiorno(W.cdfCarico('2099-06-13', [])).length, 0);
 });
 
+describe('icone', ()=>{
+  const ico = leggi('ico');
+  const esiste = nome => !!W.document.getElementById('i-' + nome);
+
+  eq('monta un riferimento allo sprite', ico('plane'),
+     '<svg class="ico" aria-hidden="true"><use href="#i-plane"/></svg>');
+  ok('la classe extra arriva', ico('plane','ico-xl').indexOf('class="ico ico-xl"') >= 0);
+
+  // il controllo che conta: un nome sbagliato in tabella darebbe un buco muto
+  const tabelle = {
+    'tipi attività': leggi('TIPO_ICON'),
+    'valigia':       leggi('CP_ICON'),
+    'contatti':      leggi('CNT_ICONS'),
+    'info':          leggi('INF_ICONS')
+  };
+  for(const [nome, tabella] of Object.entries(tabelle)){
+    const rotti = Object.entries(tabella).filter(([,v])=>!esiste(v)).map(([k,v])=>k+'→'+v);
+    eq(nome + ': ogni voce punta a un simbolo esistente', rotti, []);
+  }
+  const sezioni = leggi('SECTIONS').map(x=>x[2]);
+  eq('sezioni: ogni icona esiste', sezioni.filter(n=>!esiste(n)), []);
+
+  eq('museo e monumento condividono il disegno',
+     [W.tipoIcon('museo'), W.tipoIcon('monumento')], ['building','building']);
+  eq('tipo sconosciuto ha un ripiego', W.tipoIcon('qualunque cosa'), 'pin');
+  eq('valigia: ripiego',  W.cpIcon('Boh'), 'box');
+  eq('contatti: ripiego', leggi('cntIcon')('Boh'), 'pushpin');
+  ok('il ripiego esiste come simbolo', ['pin','box','pushpin','paperclip'].every(esiste));
+});
+
 describe('commenti', ()=>{
   const d = viaggio({
     Partecipanti:[{id:'p1',nome:'Anna',soprannome:'Anni'},{id:'p2',nome:'Bruno'},{id:'p3',nome:'Carla'}],
