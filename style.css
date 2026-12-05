@@ -233,75 +233,106 @@ label.form-label{font-size:.78rem;font-weight:600;color:var(--ink-soft);margin-b
 .toast-mini .undo:hover{background:rgba(255,255,255,.3)}
 
 /* ==========================================================
-   COSA PORTARE — lista di spunta
+   COSA PORTARE — due schede, voci fatte che si richiudono
    ========================================================== */
-.cp-head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.cp-ring{flex:none}
-.cp-count{font-family:'Fraunces',serif;font-weight:600;font-size:1.15rem;line-height:1.2}
-.cp-sub{font-size:.8rem;color:var(--muted)}
+.cp-tabs{display:flex;gap:3px;background:var(--paper-2);border-radius:12px;padding:3px;margin-bottom:.9rem}
+.cp-tabs button{flex:1;border:0;background:none;border-radius:9px;padding:.55rem .4rem;font-weight:600;
+  font-size:.9rem;color:var(--ink-soft);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.35rem}
+.cp-tabs button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.cp-tab-n{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);font-weight:500}
+.cp-tab-n.warn{color:#fff;background:var(--stamp);border-radius:20px;padding:0 .4rem}
+
+.cp-count{font-family:'Fraunces',serif;font-weight:600;font-size:1.1rem;line-height:1.2;white-space:nowrap}
+.cp-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
 .cp-done-all{color:var(--ok);font-weight:600}
-
-.cp-cat{margin-bottom:.9rem}
-.cp-cat-head{display:flex;align-items:center;gap:.6rem;width:100%;padding:.3rem .1rem;
-  border-bottom:1px solid var(--line)}
-.cp-cat-toggle{display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;background:none;
-  border:none;text-align:left;padding:.25rem .2rem;cursor:pointer;color:inherit}
-.cp-cat-toggle:hover .cp-cat-name{color:var(--stamp)}
-.cp-cat-ico{font-size:1.1rem;flex:none;width:1.6rem;text-align:center}
-.cp-cat-name{font-family:'Fraunces',serif;font-weight:600;font-size:1rem;flex:1;min-width:0}
-.cp-cat-n{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);flex:none}
-.cp-caret{color:var(--muted);flex:none}
-.cp-cat-acts{flex:none;display:flex;gap:.1rem}
-.cp-bar{height:3px;border-radius:3px;background:var(--paper-2);overflow:hidden;margin:.25rem 0 .15rem}
-.cp-bar i{display:block;height:100%;background:var(--stamp);border-radius:3px;transition:width .25s ease}
+.cp-link{border:0;background:none;padding:0;color:var(--stamp);text-decoration:underline;font-size:inherit;cursor:pointer}
+.cp-prog-top{display:flex;align-items:center;gap:.8rem}
+.cp-bar{flex:1;height:8px;border-radius:8px;background:var(--paper-2);overflow:hidden}
+.cp-bar i{display:block;height:100%;background:var(--stamp);border-radius:8px;transition:width .25s ease}
 .cp-bar.full i{background:var(--ok)}
+.cp-pick-list{display:flex;flex-wrap:wrap;gap:.4rem}
+.cp-pick .cp-chip{font-size:.9rem;padding:.35rem .85rem}
 
-.cp-row{display:flex;align-items:flex-start;gap:.65rem;padding:.55rem .35rem;cursor:pointer;
-  border-bottom:1px solid rgba(212,201,178,.5);transition:opacity .15s,background .12s;
-  border-radius:8px;-webkit-tap-highlight-color:transparent;user-select:none}
+.cp-addrow{display:flex;gap:.4rem}
+.cp-addrow .form-control{flex:1;min-width:0}
+.cp-opts{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.5rem}
+.cp-chip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--line);background:var(--card-2);
+  border-radius:20px;font-size:.78rem;padding:.2rem .65rem;color:var(--ink-soft);cursor:pointer;line-height:1.4;margin:0}
+.cp-chip:hover{border-color:var(--stamp)}
+.cp-chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.cp-chip.on.ess{background:var(--danger);border-color:var(--danger)}
+.cp-chip-ghost{border-style:dashed}
+.cp-chip-sel select{width:auto;max-width:10rem;border:0;background:transparent;font-weight:600;color:var(--ink);padding:0;font-size:.78rem;cursor:pointer}
+.cp-chip-sel select:focus{outline:none}
+.cp-chip input[type=radio]{accent-color:var(--ink)}
+
+.cp-cat{margin-bottom:.7rem;padding:0}
+.cp-cat-head{display:flex;align-items:center;gap:.3rem;padding:.35rem .5rem .35rem .3rem}
+.cp-cat-toggle{display:flex;align-items:center;gap:.55rem;flex:1;min-width:0;background:none;
+  border:none;text-align:left;padding:.3rem .4rem;cursor:pointer;color:inherit}
+.cp-cat-toggle:hover .cp-cat-name{color:var(--stamp)}
+.cp-cat-ico{flex:none;width:1.4rem;text-align:center;color:var(--ink-soft)}
+.cp-cat-name{font-family:'Fraunces',serif;font-weight:600;font-size:1rem;flex:1;min-width:0}
+.cp-cat-n{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);flex:none}
+.cp-cat-n.full{color:var(--ok)}
+.cp-cat-acts{flex:none}
+.cp-cat.menu-open{position:relative;z-index:5}
+.cp-cat.menu-open .t-acc-panel-inner{overflow:visible;filter:none}
+.cp-menu{background:#fbf8f0;border-color:var(--line);font-size:.88rem}
+.cp-menu .ico{margin-right:.35rem}
+.cp-body{border-top:1px solid var(--paper-2)}
+
+.cp-row{display:flex;align-items:center;gap:.75rem;padding:.6rem .5rem .6rem .9rem;cursor:pointer;
+  border-bottom:1px solid var(--paper-2);transition:opacity .15s,background .12s;
+  -webkit-tap-highlight-color:transparent;user-select:none}
 .cp-row:last-child{border-bottom:none}
-.cp-row.pri-ess{box-shadow:inset 3px 0 0 -1px #c9432e}
-.cp-row.pri-cons{box-shadow:inset 3px 0 0 -1px #e0a422}
-.cp-row.done{opacity:.5}
+.cp-row-static{cursor:default}
+.cp-row.done .cp-main{opacity:.5}
 .cp-row.done .cp-name{text-decoration:line-through}
-.cp-row:active{background:rgba(209,98,42,.12)}
-@media (hover:hover){ .cp-row:hover{background:rgba(209,98,42,.06)} }
+.cp-row:not(.cp-row-static):active{background:rgba(209,98,42,.12)}
+@media (hover:hover){ .cp-row:not(.cp-row-static):hover{background:rgba(209,98,42,.06)} }
 
-.cp-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);
-  background:var(--card-2);padding:0;position:relative;margin-top:1px;pointer-events:none;
-  transition:background .12s,border-color .12s}
+/* casella disegnata in CSS: niente glifi, si allinea uguale su ogni font */
+.cp-check{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);
+  background:var(--card-2);position:relative;pointer-events:none;transition:background .12s,border-color .12s}
 .cp-row:hover .cp-check{border-color:var(--stamp)}
-.cp-check[aria-checked="true"]{background:var(--ok);border-color:var(--ok)}
-.cp-check[aria-checked="true"]::after{content:'✓';position:absolute;inset:0;color:#fff;
-  font-size:.85rem;line-height:22px;text-align:center;font-weight:700}
+.cp-row.done .cp-check{background:var(--ok);border-color:var(--ok)}
+.cp-row.done .cp-check::after{content:'';position:absolute;left:6px;top:2px;width:7px;height:12px;
+  border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 
 .cp-main{flex:1;min-width:0}
 .cp-name{font-size:.95rem;font-weight:500;line-height:1.35}
+.cp-ess{color:var(--danger);font-weight:700;margin-right:.3rem}
 .cp-qta{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--stamp);
-  background:rgba(209,98,42,.1);border-radius:5px;padding:0 .3rem;margin-left:.3rem}
-.cp-note{font-size:.76rem;color:var(--muted);margin-top:.1rem}
-.cp-tags{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.2rem}
-.cp-who{font-size:.68rem;background:var(--ink-soft);color:var(--paper);border-radius:20px;padding:.05rem .45rem}
-.cp-acts{flex:none;display:flex;align-items:center;opacity:.55;transition:opacity .12s}
-.cp-row:hover .cp-acts,.cp-acts:focus-within{opacity:1}
+  background:rgba(209,98,42,.1);border-radius:5px;padding:0 .3rem;margin-left:.35rem}
+.cp-note{font-size:.75rem;color:var(--muted);margin-top:.05rem}
+.cp-tags{display:flex;gap:.25rem;flex-wrap:wrap;flex:none}
+.cp-who{font-size:.72rem;background:var(--ink-soft);color:var(--paper);border-radius:20px;padding:.05rem .5rem}
+.cp-who.me{background:var(--stamp)}
+.cp-acts{flex:none}
+.cp-acts .icon-btn,.cp-cat-acts .icon-btn{color:var(--muted);font-size:1.05rem;letter-spacing:1px}
+.cp-stat{flex:none;font-size:.76rem;color:var(--muted);text-align:right}
 
-.cp-add{display:flex;gap:.4rem;padding:.45rem .3rem .1rem}
-.cp-add input{border:1px dashed var(--line);background:transparent;border-radius:8px;
-  padding:.35rem .6rem;font-size:.85rem;flex:1;min-width:0;color:var(--ink)}
-.cp-add input:focus{outline:none;border-color:var(--stamp);border-style:solid;background:var(--card-2)}
-.cp-add input::placeholder{color:var(--muted);opacity:.8}
+.cp-fold{display:flex;align-items:center;gap:.35rem;width:100%;border:0;border-top:1px dashed var(--line);
+  background:none;padding:.55rem .9rem;font-size:.8rem;color:var(--ok);font-weight:500;text-align:left;cursor:pointer}
+.cp-fold-act{text-decoration:underline}
+.cp-done-list{border-top:1px solid var(--paper-2)}
 
+.cp-banner{border-radius:10px;padding:.55rem .8rem;font-size:.85rem;margin-bottom:.6rem}
+.cp-banner.warn{background:#fbeee6;border:1px solid #f0c7ad;color:var(--stamp-dk)}
+.cp-banner.ok{background:#eef5f0;border:1px solid #c5dccd;color:var(--ok)}
+.cp-eyebrow{margin:.9rem .2rem .35rem}
+.cp-list{padding:0;margin-bottom:.4rem}
+.cp-claim{flex:none;border:1px solid var(--stamp);color:var(--stamp);background:none;border-radius:20px;
+  font-size:.78rem;font-weight:600;padding:.25rem .7rem;cursor:pointer}
+.cp-claim:hover{background:var(--stamp);color:#fff}
+
+/* barra di aggiunta rapida: la usano anche le idee di Cose da fare */
 .cp-addbar{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
 .cp-addbar .form-select{max-width:190px}
 .cp-addbar .grow{flex:1;min-width:170px}
 .cp-hint{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted);margin-top:.35rem}
 
-.cp-filters{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center}
-.cp-fil{border:1px solid var(--line);background:var(--card-2);border-radius:20px;
-  font-size:.75rem;padding:.15rem .7rem;color:var(--ink-soft);cursor:pointer}
-.cp-fil:hover{border-color:var(--stamp);color:var(--stamp)}
-.cp-fil.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.cp-search{max-width:200px}
 .tpl-card{border:1px solid var(--line);border-radius:10px;padding:.6rem .7rem;cursor:pointer;
   background:var(--card-2);height:100%}
 .tpl-card:hover{border-color:var(--stamp)}
@@ -310,10 +341,9 @@ label.form-label{font-size:.78rem;font-weight:600;color:var(--ink-soft);margin-b
 .tpl-name{font-weight:600;font-size:.9rem}
 .tpl-list{font-size:.72rem;color:var(--muted);line-height:1.35}
 @media(max-width:640px){
-  .cp-check{width:30px;height:30px}
-  .cp-check[aria-checked="true"]::after{line-height:26px;font-size:.95rem}
-  .cp-acts{opacity:1}
-  .cp-search{max-width:100%}
+  .cp-check{width:28px;height:28px}
+  .cp-row.done .cp-check::after{left:8px;top:3px;width:8px;height:14px}
+  .cp-row{padding-top:.7rem;padding-bottom:.7rem}
 }
 
 /* --- SCHELETRI DI CARICAMENTO (velocità percepita) --- */

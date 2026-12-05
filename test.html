@@ -433,6 +433,65 @@ describe('commenti', ()=>{
   eq('data invalida', W.cmtQuando('boh'), '');
 });
 
+describe('cosa portare: una spunta per persona', ()=>{
+  const tutti = ['Anna','Bruno','Carla','Dino'];
+  stato(viaggio().Viaggi[0], viaggio({ Partecipanti:[{id:'p1',nome:'Anna'},{id:'p2',nome:'Bruno'},{id:'p3',nome:'Carla'},{id:'p4',nome:'Dino'}] }));
+
+  const carta = { chi:'', spuntato:'', spuntato_da:'Anna, Carla' };
+  ok('Anna l\'ha spuntata',            W.cpDone(carta, 'Anna', tutti));
+  ok('per Bruno resta da fare',        !W.cpDone(carta, 'Bruno', tutti),
+     'era il difetto di prima: la spunta di uno valeva per tutti');
+  ok('non è fatta da tutti',           !W.cpDoneAll(carta, tutti));
+
+  // i dati scritti prima: "Sì" senza nomi vuol dire fatta per tutti
+  const vecchia = { chi:'', spuntato:'Sì', spuntato_da:'' };
+  ok('vecchio formato: fatta per tutti', W.cpDone(vecchia, 'Dino', tutti) && W.cpDoneAll(vecchia, tutti));
+  W.cpApplyPersonal(vecchia, 'Bruno', false, tutti);
+  eq('togliendo la mia, gli altri restano', W.cpNames(vecchia.spuntato_da), ['Anna','Carla','Dino']);
+  eq('e il vecchio "Sì" si svuota',        vecchia.spuntato, '');
+  W.cpApplyPersonal(vecchia, 'Bruno', true, tutti);
+  W.cpApplyPersonal(vecchia, 'Bruno', true, tutti);
+  eq('spuntare due volte non duplica',     W.cpNames(vecchia.spuntato_da).filter(n=>n==='Bruno').length, 1);
+
+  const mia = { chi:'Bruno', spuntato:'' };
+  ok('una voce con un nome è solo sua',  W.cpMine(mia,'Bruno',tutti) && !W.cpMine(mia,'Anna',tutti));
+  eq('"tutti" vale come vuoto',          W.cpFor({chi:'Tutti'}, tutti), tutti);
+
+  const tenda = { condivisa:'Sì', chi:'Carla', spuntato:'' };
+  ok('del gruppo: tocca a chi la porta', W.cpMine(tenda,'Carla',tutti) && !W.cpMine(tenda,'Anna',tutti));
+  const libera = { condivisa:'Sì', chi:'', spuntato:'' };
+  ok('del gruppo senza nessuno: non è nella valigia di nessuno', !tutti.some(n=>W.cpMine(libera,n,tutti)));
+  tenda.spuntato = 'Sì';
+  ok('del gruppo: una spunta basta',     W.cpDoneAll(tenda, tutti));
+  ok('senza persona vale la spunta semplice', W.cpDone({spuntato:'Sì', spuntato_da:''}, '', []));
+});
+
+describe('cosa portare: aggiunta', ()=>{
+  eq('categoria dai modelli',     W.cpGuessCat('Crema solare'), 'Mare');
+  eq('categoria dalle radici',    W.cpGuessCat('2x caricabatterie del pc'), 'Elettronica');
+  eq('crema solare non è igiene', W.cpGuessCat('crema solare spf 50'), 'Mare');
+  eq('sconosciuta: nessuna idea', W.cpGuessCat('portafortuna'), '');
+
+  const righe = W.cpParseLine('2x telo mare !essenziale, adattatore');
+  const rec = W.cpBuildRecords('T', righe, { scope:'gruppo', cat:'Varie' });
+  eq('ogni voce ha la sua categoria', rec.map(r=>r.categoria), ['Mare','Elettronica']);
+  ok('"una per il gruppo" la segna condivisa e libera', rec.every(r=>r.condivisa==='Sì' && r.chi===''));
+  eq('quantità e priorità dalla sintassi rapida', [rec[0].qta, rec[0].priorita], [2,'Essenziale']);
+
+  const mie = W.cpBuildRecords('T', W.cpParseLine('ombrello'), { scope:'mia', who:'Anna', cat:'Varie', ess:true });
+  eq('"solo io" mette il mio nome', [mie[0].chi, mie[0].condivisa, mie[0].priorita], ['Anna','','Essenziale']);
+  const scelta = W.cpBuildRecords('T', W.cpParseLine('crema solare'), { scope:'tutti', cat:'Igiene', manual:true });
+  eq('la categoria scelta a mano vince', scelta[0].categoria, 'Igiene');
+
+  const tpl = W.cpTemplateRecords('T', ['Elettronica'], [{categoria:'Elettronica',cosa:'Cuffie'}], 'tutti');
+  ok('i modelli saltano quello che c\'è già', !tpl.some(r=>r.cosa==='Cuffie'));
+  ok('e segnano le cose del gruppo', tpl.find(r=>r.cosa==='Adattatore di corrente').condivisa==='Sì');
+  const solo = W.cpTemplateRecords('T', ['Elettronica'], [], 'Anna');
+  ok('un modello "solo me" non ha cose del gruppo', solo.every(r=>r.condivisa==='' && r.chi==='Anna'));
+  const nomiModelli = Object.values(leggi('CP_TEMPLATES')).flat().map(x=>x[0]);
+  eq('i modelli usano solo categorie della lista', [...new Set(nomiModelli)].filter(c=>!leggi('CATEGORIE_PORTARE').includes(c)), []);
+});
+
 describe('modalità demo', ()=>{
   const db = leggi('DEMO_DB');
   ok('è attiva con ?demo', leggi('DEMO') === true);
