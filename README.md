@@ -40,7 +40,7 @@ interamente nel browser con dati inventati, non serve nessun codice.
 | 🏠 **Alloggi** | Opzioni con voto, prezzi derivati (a notte, a testa, a testa/notte), avviso sulle notti scoperte |
 | 💶 **Budget** | Preventivo, chi ha anticipato cosa, saldi e **conguaglio semplificato** |
 | 📅 **Cose da fare** | Prima le idee senza data, poi il calendario — con un **suggeritore** di quando farle e l'avviso quando una giornata è troppo piena |
-| 🧳 **Valigia** | "La mia valigia" e "Per il gruppo": ognuno spunta le sue cose, quelle da portare una volta sola si prenotano con "La porto io" |
+| 🧳 **Valigia** | "La mia valigia" e "Per il gruppo": ognuno spunta le sue cose, quelle da portare una volta sola si prenotano con "La porto io". "Consigli" suggerisce come vestirsi per la destinazione (strati, outfit, modelli di capi e scarpe) e mette ogni capo in valigia con un tocco |
 | ☎️ **Contatti e info** | Numeri utili, informazioni sulla destinazione |
 | 🖨 **Esportazioni** | Dossier PDF del viaggio, file `.ics` per il calendario del telefono |
 | 💬 **Commenti** | Una discussione sotto ogni opzione di volo, alloggio, spesa e attività, più una bacheca del viaggio |

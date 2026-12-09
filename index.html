@@ -4105,6 +4105,7 @@ let CP_CLOSED    = {};        // categoria -> chiusa
 let CP_SHOWDONE  = {};        // categoria -> voci fatte in vista
 let CP_CATS      = [];        // categorie nell'ordine mostrato (scheda "mia")
 let CP_NEW       = { cat:'Varie', manual:false, scope:'', ess:false };
+let CNS_GUIDA    = '';        // guida scelta a mano nei Consigli ('' = quella indovinata)
 
 const CP_ICON = {
   'Abbigliamento':'shirt','Accessori':'backpack','Attrezzatura':'tool','Bagaglio':'suitcase','Bambini':'child',
@@ -4118,15 +4119,20 @@ function cpCat(r){ return String(r.categoria||'Varie').trim() || 'Varie'; }
 /* preferenze di vista: restano su questo dispositivo, per viaggio */
 function cpPrefKey(){ return 'triphub_cp_' + (CURRENT_TRIP ? CURRENT_TRIP.id : ''); }
 function cpReset(){
-  CP_TAB='mia'; CP_WHO=null; CP_CLOSED={}; CP_SHOWDONE={};
+  CP_TAB='mia'; CP_WHO=null; CP_CLOSED={}; CP_SHOWDONE={}; CNS_GUIDA='';
   CP_NEW = { cat:'Varie', manual:false, scope:'', ess:false };
   try{
     const raw = localStorage.getItem(cpPrefKey());
-    if(raw){ const p = JSON.parse(raw); CP_TAB = p.tab==='gruppo' ? 'gruppo' : 'mia'; CP_CLOSED = p.closed||{}; }
+    if(raw){
+      const p = JSON.parse(raw);
+      CP_TAB = ['gruppo','consigli'].includes(p.tab) ? p.tab : 'mia';
+      CP_CLOSED = p.closed||{};
+      CNS_GUIDA = CNS_GUIDE[p.guida] ? p.guida : '';
+    }
   }catch(_){}
 }
 function cpSavePrefs(){
-  try{ localStorage.setItem(cpPrefKey(), JSON.stringify({tab:CP_TAB, closed:CP_CLOSED})); }catch(_){}
+  try{ localStorage.setItem(cpPrefKey(), JSON.stringify({tab:CP_TAB, closed:CP_CLOSED, guida:CNS_GUIDA})); }catch(_){}
 }
 
 function cpWhoKey(){ return 'triphub_who_' + (CURRENT_TRIP ? CURRENT_TRIP.id : ''); }
@@ -4250,18 +4256,23 @@ function secCosaPortare(rows, tid){
   const solo = !people.length;            // viaggio senza partecipanti: una lista e basta
   let who = cpWho();
   if(who && !people.includes(who)) who = CP_WHO = '';
-  const tab = solo ? 'mia' : CP_TAB;
+  // i Consigli valgono anche per chi viaggia da solo: lì manca solo "Per il gruppo"
+  const tab = solo && CP_TAB==='gruppo' ? 'mia' : CP_TAB;
 
   // badge delle schede
   const mieDaFare = who ? rows.filter(r=>cpMine(r, who, people) && !cpDone(r, who, people)).length : 0;
   const libere    = rows.filter(r=>cpShared(r) && !String(r.chi||'').trim()).length;
-  const tabs = solo ? '' : `
+  const tabs = `
     <div class="cp-tabs" role="tablist">
       <button role="tab" aria-selected="${tab==='mia'}" class="${tab==='mia'?'on':''}" onclick="cpSetTab('mia')">
-        La mia valigia${mieDaFare?`<span class="cp-tab-n" id="cp_tabn_mia">${mieDaFare}</span>`:''}</button>
-      <button role="tab" aria-selected="${tab==='gruppo'}" class="${tab==='gruppo'?'on':''}" onclick="cpSetTab('gruppo')">
-        Per il gruppo${libere?`<span class="cp-tab-n warn">${libere}</span>`:''}</button>
+        ${solo?'La valigia':'<span class="cp-tl">La mia valigia</span><span class="cp-ts">La mia</span>'}${mieDaFare?`<span class="cp-tab-n" id="cp_tabn_mia">${mieDaFare}</span>`:''}</button>
+      ${solo ? '' : `<button role="tab" aria-selected="${tab==='gruppo'}" class="${tab==='gruppo'?'on':''}" onclick="cpSetTab('gruppo')">
+        <span class="cp-tl">Per il gruppo</span><span class="cp-ts">Gruppo</span>${libere?`<span class="cp-tab-n warn">${libere}</span>`:''}</button>`}
+      <button role="tab" aria-selected="${tab==='consigli'}" class="${tab==='consigli'?'on':''}" onclick="cpSetTab('consigli')">
+        ${ico('bulb')}<span>Consigli</span></button>
     </div>`;
+
+  if(tab==='consigli'){ CP_CATS = []; return tabs + cnsView(rows, tid, who, people); }
 
   // in "mia" senza sapere chi sei non c'è una valigia da mostrare: prima la domanda
   if(tab==='mia' && !solo && !who){
@@ -4283,7 +4294,7 @@ function secCosaPortare(rows, tid){
 }
 
 function cpSetTab(t){
-  CP_TAB = t==='gruppo' ? 'gruppo' : 'mia';
+  CP_TAB = ['gruppo','consigli'].includes(t) ? t : 'mia';
   CP_NEW.scope = '';
   cpSavePrefs();
   renderSection('cosaportare');
@@ -4359,7 +4370,8 @@ function cpMyView(rows, who, people, tid, addBox){
     CP_CATS = [];
     return header + addBox + `<div class="sheet empty"><div class="big">${rows.length?'Niente da portare per te, per ora':'La valigia è vuota'}</div>
       <div>Scrivi qui sopra cosa serve, oppure parti da un modello già pronto.</div>
-      <button class="btn btn-stamp mt-3" onclick="cpTemplateModal('${jsArg(tid)}')">${ico('sparkle')} Parti da un modello</button></div>`;
+      <button class="btn btn-stamp mt-3" onclick="cpTemplateModal('${jsArg(tid)}')">${ico('sparkle')} Parti da un modello</button>
+      <div class="mt-2"><button class="cp-link" onclick="cpSetTab('consigli')">Non sai cosa mettere? Guarda i consigli</button></div></div>`;
   }
 
   const byCat = {};
@@ -4862,6 +4874,339 @@ function cpTemplateModal(tid){
     refreshView();
   });
   MODAL.show();
+}
+
+/* ============================================================
+   CONSIGLI — come vestirsi per il posto e la stagione.
+   Sta dentro "Cosa portare" perché un consiglio serve solo se
+   finisce in valigia: ogni capo si aggiunge alla lista con un
+   tocco, con i modelli suggeriti già scritti nella nota.
+   Le guide sono testo fisso qui sotto, non un foglio: sono
+   uguali per tutti i viaggi e non devono costare una chiamata.
+   I modelli sono esempi noti e reperibili, nessuno sponsorizza.
+   ============================================================ */
+// voce: [categoria, cosa, priorità, modelli consigliati, nota, 'g' se ne basta una per il gruppo]
+const CNS_GUIDE = {
+  artico: {
+    nome: 'Freddo artico', icona: 'thermometer',
+    dove: "Lapponia, Rovaniemi, Tromsø, Islanda e Nord Europa d'inverno",
+    chiavi: ['rovaniemi','lapponia','lapland','levi','saariselk','ivalo','kittil','inari','kemi','luosto','ylläs','yllas',
+             'tromsø','tromso','abisko','kiruna','lofoten','svalbard','islanda','iceland','reykjav','fairbanks','yellowknife'],
+    clima: 'Da -5 a -30 °C, poche ore di luce, aria secca. Più del termometro contano il vento e le ore passate fermi: aurora, slitta, attese.',
+    regola: 'Tre strati, ognuno con un compito: uno toglie il sudore, uno tiene il caldo, uno ferma vento e neve. Niente cotone sulla pelle: si bagna di sudore e poi gela.',
+    strati: [
+      { nome: 'Primo strato', ruolo: 'a contatto con la pelle, porta via il sudore', voci: [
+        ['Abbigliamento','Maglia termica in merino','Essenziale','Icebreaker 200 Oasis, Smartwool Classic Thermal; più economica la linea merino di Decathlon Wedze',
+         'Il peso 200 g/m² è quello giusto fino a -25. Ne bastano due: la lana non prende odore, la sera si arieggia.'],
+        ['Abbigliamento','Calzamaglia termica in merino','Essenziale','Icebreaker 200 Oasis Leggings, Smartwool Classic Thermal Bottom'],
+        ['Abbigliamento','Calze alte in lana','Essenziale','Smartwool Mountaineer Max Cushion, Darn Tough Mountaineering',
+         'Un paio solo, spesso. Due paia stringono lo stivale e il piede gela prima.']
+      ]},
+      { nome: 'Strato intermedio', ruolo: 'tiene il caldo, si toglie appena si entra', voci: [
+        ['Abbigliamento','Pile pesante','Essenziale','Patagonia R1 o Better Sweater, The North Face 100 Glacier, Decathlon Quechua MH520'],
+        ['Abbigliamento','Piumino leggero comprimibile','Consigliato','Uniqlo Ultra Light Down, Patagonia Down Sweater',
+         "Sotto il parka per le serate all'aperto, da solo per il centro di giorno."],
+        ['Abbigliamento','Pantaloni in pile','','Decathlon Quechua MH100 in pile, qualsiasi pantalone da tuta in pile spesso',
+         'Sotto i pantaloni da neve sopra la calzamaglia, quando si sta fermi a lungo.']
+      ]},
+      { nome: 'Strato esterno', ruolo: 'ferma vento e neve', voci: [
+        ['Abbigliamento','Parka imbottito lungo','Essenziale','The North Face McMurdo, Fjällräven Expedition Down, Columbia Marquam Peak',
+         'Che copra il sedere e abbia il cappuccio. Se avete un safari prenotato, chiedete: la tuta termica spesso è compresa.'],
+        ['Abbigliamento','Pantaloni da neve imbottiti','Essenziale','Un pantalone da sci con ghetta interna va benissimo, es. Decathlon Wedze 500']
+      ]},
+      { nome: 'Piedi', ruolo: 'la parte che si raffredda per prima', voci: [
+        ['Abbigliamento','Stivali da neve fino a -40 °C','Essenziale','Sorel Caribou, Baffin Impact, Kamik Nationplus',
+         "Mezzo numero in più: l'aria intorno al piede è isolamento. Con la scarpa da trekking normale a -25 si resiste mezz'ora."],
+        ['Abbigliamento','Scarpe con suola da ghiaccio','Consigliato','Icebug con suola chiodata BUGrip, oppure ramponcini da calzare sulle scarpe',
+         'Per la città: marciapiedi e piazzali sono ghiaccio vivo.']
+      ]},
+      { nome: 'Testa, mani, viso', ruolo: 'dove si disperde il calore', voci: [
+        ['Abbigliamento','Muffole calde con sottoguanti','Essenziale','Hestra Army Leather Heli Ski Mitt; sottoguanti sottili in merino',
+         'Le muffole scaldano più dei guanti a dita. I sottoguanti servono per le foto senza restare a mani nude.'],
+        ['Abbigliamento','Berretto in lana che copre le orecchie','Essenziale',''],
+        ['Abbigliamento','Passamontagna o scaldacollo in merino','Essenziale','Buff Merino Heavyweight, passamontagna in merino per la motoslitta'],
+        ['Viaggio','Scaldamani chimici','Consigliato','HotHands, Grabber; si trovano anche da Decathlon',
+         'Uno in tasca vicino a telefono e batterie della macchina fotografica: col freddo si scaricano in minuti.','g'],
+        ['Igiene','Crema grassa per viso e burrocacao','Consigliato','Una crema senza acqua, tipo cold cream',
+         "Le creme idratanti normali contengono acqua: all'aperto gelano sulla pelle."]
+      ]}
+    ],
+    outfit: [
+      { nome: 'Caccia all’aurora', quando: 'ore ferme al buio, anche a -30', capi: [
+        'maglia e calzamaglia in merino', 'pile pesante e pantaloni in pile', 'piumino leggero sotto il parka',
+        'pantaloni da neve', 'calze di lana e stivali da -40', 'passamontagna, berretto, muffole sopra i sottoguanti',
+        'scaldamani nelle muffole e uno in tasca per le batterie' ]},
+      { nome: 'Husky o motoslitta', quando: 'vento in faccia, spesso la tuta la danno loro', capi: [
+        'merino sopra e sotto', 'pile pesante', 'tuta termica del tour, oppure parka e pantaloni da neve',
+        'passamontagna: in motoslitta il vento taglia', 'muffole, e gli stivali del tour se ve li danno' ]},
+      { nome: 'Giro in città', quando: 'dentro e fuori da negozi e musei', capi: [
+        'maglia in merino', 'piumino leggero, o pile se fa meno freddo', 'parka aperto quando si cammina',
+        'jeans o pantaloni normali sopra la calzamaglia', 'scarpe da ghiaccio o stivali', 'appena entrate, giù cappello e uno strato: il sudore poi gela' ]}
+    ],
+    evitare: [
+      'cotone a contatto con la pelle, jeans senza nulla sotto',
+      'scarpe strette o due paia di calze',
+      'guanti sottili da città come unica protezione',
+      'un solo giaccone pesantissimo al posto degli strati: o hai freddo o sudi'
+    ]
+  },
+
+  neve: {
+    nome: 'Neve e montagna', icona: 'mountain',
+    dove: "Alpi, Dolomiti, settimana bianca, ciaspole",
+    chiavi: ['cortina','dolomit','livigno','bormio','cervinia','courmayeur','madonna di campiglio','val gardena','val di fassa',
+             'alta badia','sestriere','chamonix','zermatt','st. moritz','sankt moritz','innsbruck','tirolo','andorra','settimana bianca','neve'],
+    clima: 'Da +5 a -15 °C, sole forte che rimbalza sulla neve, si alternano fatica in salita e soste in seggiovia.',
+    regola: 'Gli stessi tre strati, più leggeri. Si suda di più che in Lapponia: meglio un pile in meno e una giacca che si apre.',
+    strati: [
+      { nome: 'Primo strato', ruolo: 'asciutto anche quando si suda', voci: [
+        ['Abbigliamento','Maglia termica','Essenziale','Merino 150-200 g/m² o sintetica: Icebreaker, Odlo Active Warm, Decathlon Wedze BL 500'],
+        ['Abbigliamento','Calzamaglia termica','Consigliato','Odlo Active Warm, Decathlon Wedze'],
+        ['Abbigliamento','Calze da sci','Essenziale','Calze alte e sottili per lo scarpone: Falke SK2, Smartwool Ski']
+      ]},
+      { nome: 'Strato intermedio', ruolo: 'regolare la temperatura', voci: [
+        ['Abbigliamento','Pile leggero o piumino sottile','Essenziale','Patagonia R1, Uniqlo Ultra Light Down']
+      ]},
+      { nome: 'Strato esterno', ruolo: 'impermeabile e traspirante', voci: [
+        ['Abbigliamento','Giacca da sci impermeabile','Essenziale','Membrana da 10.000 mm in su: Decathlon Wedze 500, Columbia, The North Face'],
+        ['Abbigliamento','Pantaloni da sci','Essenziale','Con ghetta interna: la neve non entra nello scarpone']
+      ]},
+      { nome: 'Accessori', ruolo: 'sole e freddo insieme', voci: [
+        ['Abbigliamento','Guanti da sci','Essenziale','Hestra, Reusch, Decathlon Wedze'],
+        ['Abbigliamento','Scaldacollo','Consigliato','Buff'],
+        ['Montagna','Occhiali da sole o maschera','Essenziale','Categoria 3 o 4: la neve riflette quasi tutta la luce'],
+        ['Montagna','Crema solare alta protezione','Essenziale','SPF 50, anche se fa freddo','In quota ci si scotta in un pomeriggio.','g'],
+        ['Abbigliamento','Doposci o scarponcini impermeabili','Essenziale','Sorel, Moon Boot, Kamik','Per la sera in paese, dove si cammina sul bagnato.']
+      ]}
+    ],
+    outfit: [
+      { nome: 'Giornata sugli sci', quando: 'dalla prima seggiovia alla merenda', capi: [
+        'maglia termica e calzamaglia', 'calze da sci (un paio, sottili)', 'pile leggero', 'giacca e pantaloni da sci',
+        'guanti, scaldacollo, maschera, casco', 'crema solare in tasca' ]},
+      { nome: 'Ciaspolata', quando: 'si cammina in salita, si suda', capi: [
+        'maglia termica', 'pile leggero, da togliere in salita', 'giacca impermeabile nello zaino',
+        'pantaloni da neve o softshell', 'scarponi da trekking impermeabili e ghette' ]}
+    ],
+    evitare: [ 'due paia di calze nello scarpone', 'cotone sotto la giacca', 'dimenticare la crema perché fa freddo' ]
+  },
+
+  citta_fredda: {
+    nome: "Città d'inverno", icona: 'building',
+    dove: 'Capitali europee da novembre a marzo',
+    chiavi: [],
+    clima: 'Da -5 a +10 °C, spesso umido o con pioggia. Si cammina molto e si entra e esce da musei e locali.',
+    regola: 'Strati facili da togliere: al chiuso fa caldo, fuori umido. Le scarpe contano più del cappotto.',
+    strati: [
+      { nome: 'Sotto', ruolo: 'caldo senza volume', voci: [
+        ['Abbigliamento','Maglia termica sottile','Consigliato','Uniqlo Heattech, Decathlon in merino','Sotto camicia o maglione non si vede.']
+      ]},
+      { nome: 'In mezzo', ruolo: 'si toglie entrando', voci: [
+        ['Abbigliamento','Maglione o felpa','Essenziale',''],
+        ['Abbigliamento','Piumino leggero comprimibile','Consigliato','Uniqlo Ultra Light Down','Sta nello zaino quando non serve.']
+      ]},
+      { nome: 'Fuori', ruolo: 'vento e pioggia', voci: [
+        ['Abbigliamento','Cappotto o giacca impermeabile','Essenziale',''],
+        ['Abbigliamento','Scarpe impermeabili comode','Essenziale','Suola in gomma che non scivola: Timberland, Clarks, Merrell, Geox Amphibiox',
+         'Si fanno 15-20 mila passi al giorno: niente scarpe nuove da rodare.'],
+        ['Abbigliamento','Sciarpa, guanti e berretto','Consigliato',''],
+        ['Varie','Ombrello pieghevole','Consigliato','','','g']
+      ]}
+    ],
+    outfit: [
+      { nome: 'Giornata di musei e passeggiate', quando: 'fuori al freddo, dentro al caldo', capi: [
+        'maglia termica sottile', 'maglione', 'cappotto aperto quando si cammina', 'scarpe impermeabili',
+        'sciarpa e guanti in tasca' ]}
+    ],
+    evitare: [ 'scarpe nuove o con suola liscia', 'un unico maglione pesante: al chiuso si muore di caldo' ]
+  },
+
+  citta_calda: {
+    nome: 'Città con il caldo', icona: 'walk',
+    dove: 'Capitali e città d’arte da aprile a ottobre',
+    chiavi: [],
+    clima: 'Da 18 a 35 °C, sole e tanta strada a piedi. Chiese e luoghi sacri chiedono spalle e ginocchia coperte.',
+    regola: 'Tessuti leggeri che asciugano in fretta e un capo per la sera o per i luoghi chiusi con l’aria condizionata.',
+    strati: [
+      { nome: 'Di giorno', ruolo: 'fresco e comodo', voci: [
+        ['Abbigliamento','Magliette in lino o tessuto tecnico','Essenziale','Lino, o le linee Uniqlo AIRism e Decathlon che asciugano in una notte'],
+        ['Abbigliamento','Pantaloni leggeri o gonna sotto il ginocchio','Consigliato','','Servono per entrare in chiese e luoghi sacri.'],
+        ['Abbigliamento','Scarpe da camminata traspiranti','Essenziale','Sneaker già rodate: Allbirds, New Balance, Adidas Ultraboost']
+      ]},
+      { nome: 'Per la sera e il sole', ruolo: '', voci: [
+        ['Abbigliamento','Felpa leggera o camicia','Consigliato','','Per la sera e per i treni con l’aria condizionata.'],
+        ['Mare','Occhiali da sole','Consigliato',''],
+        ['Mare','Cappello','Consigliato',''],
+        ['Mare','Crema solare','Consigliato','','','g'],
+        ['Viaggio','Borraccia','Consigliato','','In molte città ci sono fontanelle di acqua potabile.']
+      ]}
+    ],
+    outfit: [
+      { nome: 'Giornata in giro', quando: 'dalla colazione al tramonto', capi: [
+        'maglietta leggera', 'pantaloni leggeri o gonna lunga', 'sneaker rodate', 'cappello, occhiali, crema',
+        'un foulard o una camicia per entrare nelle chiese' ]}
+    ],
+    evitare: [ 'scarpe nuove', 'jeans pesanti col caldo pieno' ]
+  },
+
+  mare: {
+    nome: 'Mare e caldo', icona: 'waves',
+    dove: 'Isole, spiagge, tropici',
+    chiavi: ['spiaggia','mare','maldive','sharm','zanzibar','caraibi','cuba','thailandia','phuket','bali','mykonos','santorini',
+             'ibiza','formentera','salento','creta','rodi','canarie','tenerife','lanzarote','fuerteventura','messico','cancun'],
+    clima: 'Da 25 a 35 °C, sole forte, umido nei tropici. Locali e aerei con l’aria condizionata molto fredda.',
+    regola: 'Poco e leggero, ma pensate al sole: una maglia anti-UV vale più di tre creme.',
+    strati: [
+      { nome: 'In spiaggia', ruolo: '', voci: [
+        ['Mare','Costume','Essenziale','Due, così uno asciuga'],
+        ['Mare','Maglia anti-UV','Consigliato','UPF 50: Decathlon Olaian, Quiksilver','Per lo snorkeling: la schiena si brucia in mezz’ora.'],
+        ['Mare','Scarpette da scoglio','Consigliato','Decathlon Subea','Ricci di mare e coralli.'],
+        ['Mare','Crema solare','Essenziale','SPF 50, resistente all’acqua; nei reef cercate quelle senza ossibenzone','','g']
+      ]},
+      { nome: 'Per la sera', ruolo: '', voci: [
+        ['Abbigliamento','Camicia di lino a maniche lunghe','Consigliato','','Fresca, e ripara dalle zanzare la sera.'],
+        ['Abbigliamento','Felpa leggera','Consigliato','','Per l’aereo e i locali con l’aria condizionata.'],
+        ['Farmacia','Repellente per zanzare','Consigliato','Autan Tropical, Jungle Formula','','g']
+      ]}
+    ],
+    outfit: [
+      { nome: 'Uscita in barca', quando: 'sole e vento per ore', capi: [
+        'costume', 'maglia anti-UV', 'cappello che non vola via', 'occhiali da sole con laccetto', 'crema e borraccia' ]},
+      { nome: 'Cena fuori', quando: 'umido e zanzare', capi: [
+        'camicia di lino a maniche lunghe', 'pantaloni leggeri', 'sandali', 'repellente sulle caviglie' ]}
+    ],
+    evitare: [ 'dimenticare la felpa per l’aereo', 'crema solo una volta al giorno' ]
+  }
+};
+
+/* La guida adatta al viaggio: prima la destinazione, poi la stagione.
+   Funzione pura, coperta dai test. */
+function cnsGuess(trip){
+  const t = trip || {};
+  const testo = [t.destinazione, t.paese, t.nome].map(x=>String(x||'').toLowerCase()).join(' ');
+  for(const [k, g] of Object.entries(CNS_GUIDE))
+    if(g.chiavi.some(c=>testo.includes(c))) return k;
+  // nessun posto riconosciuto: decide il mese di partenza
+  const iso = toISODate(t.data_inizio);
+  const mese = iso ? Number(iso.slice(5,7)) : 0;
+  return (mese >= 11 || (mese && mese <= 3)) ? 'citta_fredda' : 'citta_calda';
+}
+function cnsGuida(){
+  return CNS_GUIDE[CNS_GUIDA] ? CNS_GUIDA : cnsGuess(CURRENT_TRIP);
+}
+
+// è già nella lista? Basta il nome, la categoria può averla cambiata qualcuno
+function cnsInList(rows, cosa){
+  const k = String(cosa||'').trim().toLowerCase();
+  return (rows||[]).some(r=>String(r.cosa||'').trim().toLowerCase() === k);
+}
+// Il record per CosaPortare: i modelli finiscono nella nota, così chi
+// fa la valigia li ritrova senza tornare qui.
+function cnsRecord(tid, voce, per){
+  const [cat, cosa, pri, modelli, , g] = voce;
+  const solo = per && per !== 'tutti';
+  const gruppo = g === 'g' && !solo;
+  return { viaggio_id: tid, categoria: cat, cosa, qta:'', chi: solo ? per : '',
+    priorita: pri||'', spuntato:'', note: modelli ? 'es. ' + modelli : '', condivisa: gruppo ? 'Sì' : '', spuntato_da:'' };
+}
+function cnsVoci(key){
+  return (CNS_GUIDE[key] ? CNS_GUIDE[key].strati : []).flatMap(s=>s.voci);
+}
+
+let CNS_PER = 'tutti';        // a chi vanno le voci aggiunte dai consigli
+
+function cnsView(rows, tid, who, people){
+  const key = cnsGuida(), g = CNS_GUIDE[key], auto = cnsGuess(CURRENT_TRIP);
+  const dest = String(CURRENT_TRIP.destinazione || CURRENT_TRIP.nome || '').trim();
+  if(!who || !people.length) CNS_PER = 'tutti';
+  let n = 0;   // indice progressivo delle voci, per gli onclick
+
+  const scelta = `<div class="cns-pick" role="radiogroup" aria-label="Guida">
+    ${Object.entries(CNS_GUIDE).map(([k,x])=>`<button type="button" role="radio" aria-checked="${k===key}"
+      class="cp-chip${k===key?' on':''}" onclick="cnsSetGuida('${k}')">${ico(x.icona)} ${esc(x.nome)}${k===auto?'<span class="cns-auto">per '+esc(dest||'il viaggio')+'</span>':''}</button>`).join('')}
+  </div>`;
+
+  const essMancanti = cnsVoci(key).filter(v=>v[2]==='Essenziale' && !cnsInList(rows, v[1])).length;
+  const per = people.length && who ? `<div class="cp-opts" role="radiogroup" aria-label="Per chi">
+      <span class="cns-lbl">aggiungo</span>
+      <button type="button" class="cp-chip${CNS_PER==='tutti'?' on':''}" onclick="cnsSetPer('tutti')">per tutti</button>
+      <button type="button" class="cp-chip${CNS_PER!=='tutti'?' on':''}" onclick="cnsSetPer('mia')">solo per me</button>
+    </div>` : '';
+
+  const intro = `<div class="sheet p-3 p-md-4 mb-3 cns-intro">
+    <p class="eyebrow mb-1">${ico(g.icona)} ${esc(g.dove)}</p>
+    <h3 class="cns-title">${key===auto && dest ? 'Come vestirsi a '+esc(dest) : 'Come vestirsi: '+esc(g.nome.toLowerCase())}</h3>
+    <p class="cns-clima">${ico('thermometer')} ${esc(g.clima)}</p>
+    <p class="cns-regola">${esc(g.regola)}</p>
+    <div class="cns-acts">
+      ${essMancanti ? `<button class="btn btn-stamp btn-sm" onclick="cnsAddEssenziali('${jsArg(tid)}')">${ico('plus')} Metti in valigia gli essenziali (${essMancanti})</button>`
+        : `<span class="cns-ok">${ico('check')} Gli essenziali sono già in valigia</span>`}
+      ${per}
+    </div>
+  </div>`;
+
+  const strati = g.strati.map(s=>`<div class="sheet mb-3 cns-strato">
+    <div class="cns-strato-head"><span class="cns-strato-name">${esc(s.nome)}</span>${s.ruolo?`<span class="cns-strato-ruolo">${esc(s.ruolo)}</span>`:''}</div>
+    ${s.voci.map(v=>{
+      const i = n++, [, cosa, pri, modelli, nota] = v, c = cnsInList(rows, cosa);
+      return `<div class="cns-voce">
+        <div class="cns-main">
+          <div class="cp-name">${pri==='Essenziale'?'<span class="cp-ess" title="essenziale">!</span>':''}${esc(cosa)}</div>
+          ${modelli?`<div class="cns-modelli">${esc(modelli)}</div>`:''}
+          ${nota?`<div class="cp-note">${esc(nota)}</div>`:''}
+        </div>
+        ${c ? `<span class="cns-in" title="è già nella lista">${ico('check')}<span class="d-none d-sm-inline"> in lista</span></span>`
+            : `<button class="cp-claim" onclick="cnsAdd('${jsArg(tid)}',${i})" aria-label="Metti in valigia: ${esc(cosa)}">${ico('plus')}<span class="d-none d-sm-inline"> valigia</span></button>`}
+      </div>`;
+    }).join('')}
+  </div>`).join('');
+
+  const outfit = `<p class="eyebrow cp-eyebrow">outfit già pronti, dalla pelle verso fuori</p>
+    <div class="row g-2 mb-3">${g.outfit.map(o=>`<div class="col-12 col-md-6${g.outfit.length>2?' col-xl-4':''}">
+      <div class="sheet p-3 h-100 cns-outfit">
+        <div class="cns-outfit-name">${esc(o.nome)}</div>
+        <div class="cns-outfit-quando">${esc(o.quando)}</div>
+        <ol>${o.capi.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+      </div></div>`).join('')}</div>`;
+
+  const evitare = g.evitare.length ? `<div class="sheet p-3 mb-3 cns-evitare">
+    <p class="eyebrow mb-1">${ico('alert')} da evitare</p>
+    <ul>${g.evitare.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  </div>` : '';
+
+  return scelta + intro + strati + outfit + evitare +
+    `<p class="cns-nota">I modelli sono esempi noti e facili da trovare, nessuno li sponsorizza: prezzi e versioni cambiano, provateli prima di partire.</p>`;
+}
+
+function cnsSetGuida(k){
+  // tornare alla guida indovinata cancella la scelta: se cambiano le date, si riadatta
+  CNS_GUIDA = k === cnsGuess(CURRENT_TRIP) ? '' : k;
+  cpSavePrefs();
+  renderSection('cosaportare', true);
+}
+function cnsSetPer(k){ CNS_PER = k; renderSection('cosaportare', true); }
+
+async function cnsSave(records){
+  if(!records.length){ toast('Era già tutto in lista','ok'); return; }
+  try{
+    const saved = await api('create_many', { sheet:'CosaPortare', records });
+    applyLocal('CosaPortare','create_many', saved);
+    renderSection('cosaportare', true);
+    updateTabBadges();
+    toast(saved.length>1 ? `${saved.length} voci messe in valigia` : `${saved[0].cosa}: in valigia`,'ok');
+  }catch(e){
+    if(e instanceof AuthError) sessionExpired(); else toast('Errore: '+e.message,'error');
+  }
+}
+function cnsPerChi(){ return CNS_PER==='tutti' ? 'tutti' : (cpWho() || 'tutti'); }
+function cnsAdd(tid, i){
+  const v = cnsVoci(cnsGuida())[i];
+  if(!v || cnsInList(CURRENT_DATA.CosaPortare, v[1])) return;
+  cnsSave([cnsRecord(tid, v, cnsPerChi())]);
+}
+function cnsAddEssenziali(tid){
+  const rows = CURRENT_DATA.CosaPortare || [];
+  cnsSave(cnsVoci(cnsGuida()).filter(v=>v[2]==='Essenziale' && !cnsInList(rows, v[1]))
+    .map(v=>cnsRecord(tid, v, cnsPerChi())));
 }
 
 /* ============================================================

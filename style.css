@@ -327,6 +327,40 @@ label.form-label{font-size:.78rem;font-weight:600;color:var(--ink-soft);margin-b
   font-size:.78rem;font-weight:600;padding:.25rem .7rem;cursor:pointer}
 .cp-claim:hover{background:var(--stamp);color:#fff}
 
+/* Consigli: la terza scheda di Cosa portare */
+.cp-tabs .ico{width:1em;height:1em}
+/* con tre schede le etichette lunghe vanno a capo sul telefono */
+.cp-ts{display:none}
+@media (max-width:575.98px){ .cp-tl{display:none} .cp-ts{display:inline} }
+.cns-pick{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem}
+.cns-pick .cp-chip{font-size:.82rem;padding:.3rem .75rem}
+.cns-auto{font-family:'JetBrains Mono',monospace;font-size:.64rem;opacity:.75;margin-left:.15rem}
+.cns-title{font-family:'Fraunces',serif;font-weight:600;font-size:1.35rem;margin:.1rem 0 .5rem}
+.cns-clima{font-size:.86rem;color:var(--ink-soft);margin-bottom:.4rem}
+.cns-regola{font-size:.92rem;margin-bottom:.8rem;border-left:3px solid var(--stamp);padding-left:.7rem}
+.cns-acts{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.cns-acts .cp-opts{margin-top:0}
+.cns-lbl{font-size:.78rem;color:var(--muted)}
+.cns-ok{font-size:.85rem;color:var(--ok);font-weight:600}
+.cns-strato{padding:0}
+.cns-strato-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .6rem;padding:.7rem .9rem .5rem;
+  border-bottom:1px solid var(--paper-2)}
+.cns-strato-name{font-family:'Fraunces',serif;font-weight:600;font-size:1.02rem}
+.cns-strato-ruolo{font-size:.78rem;color:var(--muted)}
+.cns-voce{display:flex;align-items:flex-start;gap:.75rem;padding:.65rem .7rem .65rem .9rem;border-bottom:1px solid var(--paper-2)}
+.cns-voce:last-child{border-bottom:none}
+.cns-voce .cp-claim{margin-top:.1rem}
+.cns-main{flex:1;min-width:0}
+.cns-modelli{font-size:.8rem;color:var(--ink-soft);margin-top:.15rem}
+.cns-in{flex:none;font-size:.78rem;color:var(--ok);font-weight:600;padding:.3rem .2rem;white-space:nowrap}
+.cns-outfit-name{font-family:'Fraunces',serif;font-weight:600;font-size:1rem}
+.cns-outfit-quando{font-size:.76rem;color:var(--muted);margin-bottom:.45rem}
+.cns-outfit ol{margin:0;padding-left:1.15rem;font-size:.86rem}
+.cns-outfit li{margin-bottom:.15rem}
+.cns-outfit li::marker{color:var(--stamp);font-family:'JetBrains Mono',monospace;font-size:.75rem}
+.cns-evitare ul{margin:0;padding-left:1.1rem;font-size:.86rem}
+.cns-nota{font-size:.74rem;color:var(--muted);text-align:center;margin:0 1rem 1rem}
+
 /* barra di aggiunta rapida: la usano anche le idee di Cose da fare */
 .cp-addbar{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
 .cp-addbar .form-select{max-width:190px}
