@@ -54,7 +54,10 @@ const SCHEMA = {
   Voli:        ['id','viaggio_id','gruppo_id','opzione','direzione','tratta','persone','paganti','compagnia','n_volo','da','a','data_part','ora_part','data_arr','ora_arr','scalo','totale','prezzo_testa','bagaglio','scelto','note','costo_bagaglio','pnr','pagato_da','scadenza_pag'],
   Spese:       ['id','viaggio_id','data','descrizione','categoria','paganti','persone','totale','prezzo_testa','note','pagato_da'],
   CoseDaFare:  ['id','viaggio_id','data','ora','tipo','attivita','posizione','durata','persone','costo','prezzo_testa','prenotazione_req','quando','link','note','confermata'],
-  CosaPortare: ['id','viaggio_id','categoria','cosa','qta','chi','spuntato','priorita','note'],
+  // condivisa = 'Sì' se ne basta una per il gruppo (chi = chi la porta, spuntato = è in valigia).
+  // Altrimenti la voce è personale: chi = per chi vale (vuoto = tutti) e spuntato_da
+  // elenca chi l'ha già messa in valigia. spuntato resta per i dati di prima.
+  CosaPortare: ['id','viaggio_id','categoria','cosa','qta','chi','spuntato','priorita','note','condivisa','spuntato_da'],
   Contatti:    ['id','viaggio_id','categoria','nome','telefono','link','indirizzo','note','email','mappa_link'],
   InfoDest:    ['id','viaggio_id','sezione','chiave','valore','link'],
   // Movimenti di denaro veri, separati dai COSTI (che stanno su Voli/Alloggi/Spese):
@@ -93,7 +96,7 @@ const TEXT_COLS = ['data_inizio','data_fine','checkin','checkout','data_part','d
 
 // Azioni che modificano i dati (protette da LockService)
 const WRITE_ACTIONS = ['create','update','delete','create_many','update_many','delete_group','replace_group',
-                       'import','delete_trip','set_scelta','merge_groups','set_flags'];
+                       'import','delete_trip','set_scelta','merge_groups','set_flags','set_spunta'];
 
 // ============================================================
 //  ENTRY POINTS
@@ -141,6 +144,7 @@ function handle(e, method) {
     else if (action === 'set_scelta')    out = setSceltaGuarded(ctx, req.viaggio_id, req.gruppo_id, req.on);
     else if (action === 'merge_groups')  out = mergeGroupsGuarded(ctx, req.viaggio_id, req.gruppo_id, req.source_id);
     else if (action === 'set_flags')     out = setFlags(sheet, req.field, req.values, ctx);
+    else if (action === 'set_spunta')    out = setSpunta(req.items, req.nome, req.on, ctx);
     else if (action === 'delete_trip')   { adminOnly(ctx); out = deleteTrip(req.id); }
     else if (action === 'export')        { adminOnly(ctx); out = exportAll(); }
     else if (action === 'import')        { adminOnly(ctx); out = importAll(req.payload, req.mode); }
@@ -758,6 +762,66 @@ function setFlags(name, field, values, ctx) {
   }
   sh.getRange(2, iF + 1, out.length, 1).setValues(out);
   return { sheet: name, field: field, changed: changed };
+}
+
+/**
+ * Spunta "personale" su CosaPortare: aggiunge o toglie UN nome dalla lista
+ * spuntato_da di una o più voci.
+ *
+ * Perché un'azione apposta e non un semplice update: due persone che fanno la
+ * valigia nello stesso momento spuntano la stessa "Carta d'identità". Se il
+ * client mandasse la lista intera, l'ultima scrittura cancellerebbe la spunta
+ * dell'altro. Qui la lista si legge e si riscrive sotto il lock, sul dato vero.
+ *
+ * items = [{id, seed}]: seed è la lista da cui partire se la voce viene da
+ * prima (spuntato = 'Sì' e spuntato_da vuoto, cioè "fatta per tutti"). Dopo la
+ * prima spunta personale la voce passa al formato nuovo e spuntato si svuota.
+ */
+function setSpunta(items, nome, on, ctx) {
+  nome = String(nome || '').trim();
+  if (!nome) throw 'nome mancante';
+  items = items || [];
+  if (!items.length) return { changed: 0, rows: [] };
+
+  var sh = getSheet('CosaPortare');
+  var hdr = headers(sh, 'CosaPortare');
+  var iId = hdr.indexOf('id'), iV = hdr.indexOf('viaggio_id');
+  var iS = hdr.indexOf('spuntato'), iD = hdr.indexOf('spuntato_da');
+  var last = sh.getLastRow();
+  if (last < 2) return { changed: 0, rows: [] };
+
+  var want = {};
+  items.forEach(function (it) { if (it && it.id != null && it.id !== '') want[String(it.id)] = it.seed || []; });
+
+  var rng = sh.getRange(2, 1, last - 1, hdr.length);
+  var rows = rng.getValues();
+  var colS = [], colD = [], out = [], changed = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var k = String(rows[i][iId]);
+    var s = rows[i][iS], d = rows[i][iD];
+    var ok = Object.prototype.hasOwnProperty.call(want, k);
+    if (ok && ctx && ctx.role !== 'admin' && !allowTrip(ctx, rows[i][iV])) ok = false;
+    if (ok) {
+      var list = String(d || '').split(',').map(function (x) { return x.trim(); }).filter(String);
+      if (!list.length && isYes(s)) list = (want[k] || []).map(String);
+      var at = list.indexOf(nome);
+      if (on && at < 0) list.push(nome);
+      if (!on && at >= 0) list.splice(at, 1);
+      var nd = list.join(', ');
+      if (nd !== String(d || '') || String(s || '') !== '') changed++;
+      s = ''; d = nd;
+      out.push({ id: k, spuntato: s, spuntato_da: d });
+    }
+    colS.push([s]); colD.push([d]);
+  }
+  sh.getRange(2, iS + 1, colS.length, 1).setValues(colS);
+  sh.getRange(2, iD + 1, colD.length, 1).setValues(colD);
+  return { changed: changed, rows: out };
+}
+
+function isYes(v) {
+  var s = String(v == null ? '' : v).toLowerCase().trim();
+  return ['sì', 'si', 'true', '1', 'x', 'yes', '✓'].indexOf(s) >= 0;
 }
 
 /**

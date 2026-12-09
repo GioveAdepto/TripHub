@@ -448,14 +448,23 @@ function demoSeed(){
         durata:'1h30', quando:'Sera', prenotazione_req:'Sì', costo:40 }
     ],
 
+    // un po' di tutto: personali a metà (chi ha spuntato cosa), una voce scritta
+    // col formato di prima (spuntato = Sì, vale per tutti) e cose del gruppo
+    // con e senza qualcuno che le porta
     CosaPortare: [
-      { id:'k1', viaggio_id:'v-demo', categoria:'Documenti', cosa:"Carta d'identità", qta:'', chi:'', priorita:'Essenziale', spuntato:'Sì' },
+      { id:'k1', viaggio_id:'v-demo', categoria:'Documenti', cosa:"Carta d'identità", qta:'', chi:'', priorita:'Essenziale', spuntato:'',
+        spuntato_da:'Giulia Ferri, Marco Bianchi, Sara Neri' },
       { id:'k2', viaggio_id:'v-demo', categoria:'Documenti', cosa:'Tessera sanitaria', priorita:'Essenziale', spuntato:'Sì' },
       { id:'k3', viaggio_id:'v-demo', categoria:'Documenti', cosa:'Copie dei documenti', priorita:'Consigliato', spuntato:'' },
-      { id:'k4', viaggio_id:'v-demo', categoria:'Abbigliamento', cosa:'Scarpe comode', priorita:'Essenziale', spuntato:'Sì' },
+      { id:'k4', viaggio_id:'v-demo', categoria:'Abbigliamento', cosa:'Scarpe comode', priorita:'Essenziale', spuntato:'',
+        spuntato_da:'Giulia Ferri, Luca Rossi' },
       { id:'k5', viaggio_id:'v-demo', categoria:'Abbigliamento', cosa:'Giacca leggera', chi:'Marco Bianchi', spuntato:'' },
-      { id:'k6', viaggio_id:'v-demo', categoria:'Elettronica', cosa:'Powerbank', qta:2, spuntato:'' },
-      { id:'k7', viaggio_id:'v-demo', categoria:'Farmacia', cosa:'Cerotti', priorita:'Consigliato', spuntato:'' }
+      { id:'k6', viaggio_id:'v-demo', categoria:'Elettronica', cosa:'Powerbank', qta:2, chi:'Marco Bianchi', condivisa:'Sì', spuntato:'Sì' },
+      { id:'k7', viaggio_id:'v-demo', categoria:'Farmacia', cosa:'Cerotti', priorita:'Consigliato', chi:'Giulia Ferri', condivisa:'Sì', spuntato:'' },
+      { id:'k8', viaggio_id:'v-demo', categoria:'Elettronica', cosa:'Adattatore di corrente', condivisa:'Sì', spuntato:'' },
+      { id:'k9', viaggio_id:'v-demo', categoria:'Igiene', cosa:'Shampoo e bagnoschiuma', condivisa:'Sì', spuntato:'' },
+      { id:'k10', viaggio_id:'v-demo', categoria:'Elettronica', cosa:'Caricabatterie telefono', priorita:'Essenziale', spuntato:'' },
+      { id:'k11', viaggio_id:'v-demo', categoria:'Igiene', cosa:'Spazzolino', spuntato:'', spuntato_da:'Sara Neri' }
     ],
 
     Contatti: [
@@ -570,6 +579,22 @@ async function demoApi(action, p){
       (p.values||[]).forEach(v=>{ m[String(v.id)] = (v.value == null ? '' : v.value); });
       S(p.sheet).forEach(r=>{ if(Object.prototype.hasOwnProperty.call(m, String(r.id))) r[p.field] = m[String(r.id)]; });
       return { changed: Object.keys(m).length };
+    }
+    // stessa regola di setSpunta() in Codice.gs
+    case 'set_spunta': {
+      const rows = [];
+      (p.items||[]).forEach(it=>{
+        const r = S('CosaPortare').find(x=>String(x.id) === String(it.id));
+        if(!r) return;
+        const list = String(r.spuntato_da||'').split(',').map(x=>x.trim()).filter(Boolean);
+        if(!list.length && truthy(r.spuntato)) (it.seed||[]).forEach(n=>list.push(n));
+        const at = list.indexOf(p.nome);
+        if(p.on && at < 0) list.push(p.nome);
+        if(!p.on && at >= 0) list.splice(at, 1);
+        r.spuntato_da = list.join(', '); r.spuntato = '';
+        rows.push({ id:r.id, spuntato:'', spuntato_da:r.spuntato_da });
+      });
+      return { changed: rows.length, rows };
     }
     // scegliere un'opzione deseleziona le altre che coprono le stesse direzioni
     case 'set_scelta': {
@@ -1270,9 +1295,11 @@ function tabBadge(k, d){
     return { n: prog===rows.length ? rows.length : `${prog}/${rows.length}` };
   }
   if(k==='cosaportare'){
-    const rows = d.CosaPortare||[];
+    // se so chi sei conto la TUA valigia, altrimenti le voci finite da tutti
+    const people = partList(d).map(pName), who = people.length ? cpWho() : '';
+    const rows = (d.CosaPortare||[]).filter(r=>cpMine(r, who, people));
     if(!rows.length) return { n:0 };
-    const done = rows.filter(r=>truthy(r.spuntato)).length;
+    const done = rows.filter(r=>who ? cpDone(r, who, people) : cpDoneAll(r, people)).length;
     return { n: `${done}/${rows.length}`, done: done===rows.length };
   }
   if(k==='contatti') return { n: len(d.Contatti) };
@@ -2080,6 +2107,7 @@ const LABELS = {
   soprannome:'soprannome — il nome che appare sui commenti',
   scadenza_pag:'da pagare entro', importo:'importo', riferimento:'per cosa',
   pagato_da:'ha pagato',
+  condivisa:'una per il gruppo — ne basta una, "chi" è chi la porta',
   attivita:'attività', durata:'durata — es. 2h, mezza giornata',
   quando:'quando — fascia oraria preferita',
   stato:'stato — lascia vuoto per calcolarlo dalle date'
@@ -4049,48 +4077,60 @@ async function cdfAddFromBar(tid){
 }
 
 /* ============================================================
-   COSA PORTARE — ripensata
-   Cosa è cambiato rispetto a prima, e perché:
-   · TUTTA la riga spunta la voce. Prima bisognava centrare un
-     cerchietto di 24px con il pollice, in piedi, davanti alla valigia.
-   · Barra di aggiunta unica in cima con la categoria a tendina:
-     non serve più scorrere fino al blocco giusto per scrivere.
-   · MODELLI pronti (mare, montagna, documenti, bimbi…): una lista
-     decente in tre secondi invece che venti voci battute a mano.
-   · Ricerca istantanea e azioni di categoria (spunta tutte / azzera).
-   · Filtro, ricerca e categorie chiuse restano memorizzati sul
-     dispositivo: riapri la sezione e ritrovi la tua vista.
-   · Sintassi rapida:  2x telo mare @Marco !essenziale
+   COSA PORTARE — terza versione
+   Il difetto di fondo delle prime due non era grafico: la spunta era
+   UNA per voce. "Carta d'identità" vale per tutti, ma se Marco la
+   spuntava risultava in valigia per l'intero gruppo. Ora ci sono due
+   tipi di voce:
+   · PERSONALE (condivisa vuota): chi = per chi vale (vuoto = tutti).
+     Ognuno spunta per sé, e il suo nome finisce in spuntato_da.
+   · PER IL GRUPPO (condivisa = Sì): ne basta una. chi = chi la porta
+     (vuoto = ancora nessuno), spuntato = è già in valigia.
+   La sezione è divisa in due schede:
+   · "La mia valigia": solo quello che devo mettere in valigia IO. Le
+     voci fatte si richiudono in fondo alla categoria, così la lista
+     si accorcia mentre la riempi.
+   · "Per il gruppo": cosa non porta ancora nessuno ("La porto io"),
+     chi porta cosa, e chi è indietro sulle voci personali.
+   Dati scritti prima: spuntato = Sì con spuntato_da vuoto vale "fatta
+   da tutti quelli a cui si riferisce", finché qualcuno non la tocca.
+   Un solo campo per aggiungere, con la categoria indovinata dal testo
+   e il tipo scelto con dei chip. La sintassi rapida di prima
+   (2x telo mare @Marco !essenziale) funziona ancora, ma non è più
+   l'unico modo di dire queste cose.
    ============================================================ */
-let CP_FILTER = 'tutti';       // 'tutti' | 'dafare' | 'fatti'
-let CP_WHO    = null;          // null = non ancora letto da localStorage
-let CP_CLOSED = {};            // categoria -> chiusa
-let CP_CATS   = [];            // categorie nell'ordine mostrato
-let CP_Q      = '';            // testo cercato
-let CP_NEWCAT = '';            // categoria selezionata nella barra di aggiunta
+let CP_TAB       = 'mia';     // 'mia' | 'gruppo'
+let CP_WHO       = null;      // null = non ancora letto
+let CP_CLOSED    = {};        // categoria -> chiusa
+let CP_SHOWDONE  = {};        // categoria -> voci fatte in vista
+let CP_CATS      = [];        // categorie nell'ordine mostrato (scheda "mia")
+let CP_NEW       = { cat:'Varie', manual:false, scope:'', ess:false };
 
 const CP_ICON = {
   'Abbigliamento':'shirt','Accessori':'backpack','Attrezzatura':'tool','Bagaglio':'suitcase','Bambini':'child',
   'Casa':'home','Cucina':'pot','Documenti':'idcard','Elettronica':'plug','Farmacia':'pill','Igiene':'bottle',
   'Intrattenimento':'headphones','Mare':'waves','Montagna':'mountain','Scarpe':'shoe','Sport':'ball',
-  'Tecnologia':'laptop','Viaggio':'suitcase'
+  'Tecnologia':'laptop','Viaggio':'suitcase','Varie':'box'
 };
 function cpIcon(c){ return CP_ICON[String(c||'').trim()] || 'box'; }
+function cpCat(r){ return String(r.categoria||'Varie').trim() || 'Varie'; }
 
 /* preferenze di vista: restano su questo dispositivo, per viaggio */
 function cpPrefKey(){ return 'triphub_cp_' + (CURRENT_TRIP ? CURRENT_TRIP.id : ''); }
 function cpReset(){
-  CP_FILTER='tutti'; CP_WHO=null; CP_CLOSED={}; CP_Q=''; CP_NEWCAT='';
+  CP_TAB='mia'; CP_WHO=null; CP_CLOSED={}; CP_SHOWDONE={};
+  CP_NEW = { cat:'Varie', manual:false, scope:'', ess:false };
   try{
     const raw = localStorage.getItem(cpPrefKey());
-    if(raw){ const p = JSON.parse(raw); CP_FILTER = p.filter||'tutti'; CP_CLOSED = p.closed||{}; }
+    if(raw){ const p = JSON.parse(raw); CP_TAB = p.tab==='gruppo' ? 'gruppo' : 'mia'; CP_CLOSED = p.closed||{}; }
   }catch(_){}
 }
 function cpSavePrefs(){
-  try{ localStorage.setItem(cpPrefKey(), JSON.stringify({filter:CP_FILTER, closed:CP_CLOSED})); }catch(_){}
+  try{ localStorage.setItem(cpPrefKey(), JSON.stringify({tab:CP_TAB, closed:CP_CLOSED})); }catch(_){}
 }
 
 function cpWhoKey(){ return 'triphub_who_' + (CURRENT_TRIP ? CURRENT_TRIP.id : ''); }
+function cpPeople(){ return partList(CURRENT_DATA||{}).map(pName); }
 // "Chi sono" è uno solo: la Valigia e i commenti leggono la stessa scelta.
 function cpWho(){
   if(CP_WHO === null){
@@ -4103,9 +4143,303 @@ function cpSetWho(v){
   const p = v ? partList(CURRENT_DATA||{}).find(x=>pName(x) === v) : null;
   meSetId(p ? p.id : '');
   CP_WHO = p ? v : '';
+  CP_NEW.scope = '';
   renderSection('cosaportare');
 }
-function cpSetFilter(f){ CP_FILTER = f; cpSavePrefs(); renderSection('cosaportare'); }
+// Il nome breve per le etichette: "manca Luca" si legge meglio di "manca Luca Verdi".
+function cpNick(n){
+  const p = partList(CURRENT_DATA||{}).find(x=>pName(x) === n);
+  return p ? nickOf(p) : n;
+}
+
+/* ---------- regole sui dati: funzioni pure, coperte dai test ---------- */
+function cpShared(r){ return truthy(r.condivisa); }
+function cpNames(s){ return String(s||'').split(',').map(x=>x.trim()).filter(Boolean); }
+// per chi vale una voce personale
+function cpFor(r, people){
+  const s = String(r.chi||'').trim();
+  if(!s || s.toLowerCase()==='tutti') return (people||[]).slice();
+  return cpNames(s);
+}
+// chi l'ha già messa in valigia (voce personale)
+function cpPackedBy(r, people){
+  const l = cpNames(r.spuntato_da);
+  if(l.length) return l;
+  return truthy(r.spuntato) ? cpFor(r, people) : [];
+}
+// fatta per questa persona? Senza persona (viaggio senza partecipanti) vale la spunta semplice.
+function cpDone(r, who, people){
+  if(cpShared(r) || !who) return truthy(r.spuntato);
+  return cpPackedBy(r, people).includes(who);
+}
+// fatta da tutti quelli che la riguardano: è il numero che vede chi non ha scelto chi è
+function cpDoneAll(r, people){
+  if(cpShared(r)) return truthy(r.spuntato);
+  const per = cpFor(r, people);
+  if(!per.length) return truthy(r.spuntato);
+  const fatti = cpPackedBy(r, people);
+  return per.every(n=>fatti.includes(n));
+}
+// tocca a me metterla in valigia?
+function cpMine(r, who, people){
+  if(!who) return true;
+  if(cpShared(r)) return cpNames(r.chi).includes(who);
+  return cpFor(r, people).includes(who);
+}
+// Stessa regola di setSpunta() in Codice.gs: la applico subito in locale
+// per non far aspettare il dito, poi il server rimanda la lista vera.
+function cpApplyPersonal(r, who, on, people){
+  const list = cpNames(r.spuntato_da);
+  if(!list.length && truthy(r.spuntato)) cpFor(r, people).forEach(n=>list.push(n));
+  const at = list.indexOf(who);
+  if(on && at < 0) list.push(who);
+  if(!on && at >= 0) list.splice(at, 1);
+  r.spuntato_da = list.join(', ');
+  r.spuntato = '';
+  return r;
+}
+
+function cpPriRank(r){
+  const s = String(r.priorita||'').toLowerCase();
+  if(s.includes('essenz')) return 0;
+  if(s.includes('consig')) return 1;
+  return 2;
+}
+function cpSort(a, b){
+  return cpPriRank(a)-cpPriRank(b) || String(a.cosa||'').localeCompare(String(b.cosa||''),'it');
+}
+
+/* ---------- categoria indovinata dal testo ----------
+   Prima si cerca fra le voci dei modelli (sono già scritte come le
+   scriverebbe una persona), poi fra radici di parole. L'ordine conta:
+   "crema solare" deve finire in Mare prima che "crema" la porti in Igiene. */
+const CP_GUESS = [
+  ['Documenti', ['document','carta d','passaport','patente','tessera','bigliett','carta di credito','bancomat','contanti','soldi','assicurazion','visto','prenotazion','carte d']],
+  ['Mare',      ['costume','telo','crema solare','protezione solare','doposole','ombrellon','maschera','boccaglio','pinne','spiaggia','occhiali da sole']],
+  ['Montagna',  ['scarpon','zaino','borracc','k-way','kway','pile','bastoncin','torcia','frontale','ciaspol','ramponi']],
+  ['Farmacia',  ['medicin','farmac','cerott','antidolorific','tachipirina','oki','aspirina','termometro','pronto soccorso','antistaminic','disinfettant','antizanzar','mal d']],
+  ['Elettronica',['caricabatter','caricatore','power','cavo','cuffie','auricolar','adattatore','presa','telefono','tablet','computer','portatile','pc','fotocamera','macchina fotografica','kindle','ebook','ciabatta elettrica','hard disk','chiavetta']],
+  ['Igiene',    ['spazzolin','dentifric','shampoo','balsamo','bagnoschiuma','deodorant','rasoio','pettine','spazzola','trucc','salviett','asciugaman','crema','profumo','assorbent','lenti','phon','fon','piastra']],
+  ['Bambini',   ['pannolin','biberon','ciucci','passeggin','seggiolin','pappa']],
+  ['Abbigliamento',['magli','pantalon','calz','giacca','giubbott','felpa','pigiama','mutand','intimo','biancheria','vestit','gonna','camici','cappotto','sciarpa','guanti','berretto','cappello','scarpe','ciabatte','sandal','stival','cintur','reggiseno','canotti','shorts','jeans']],
+  ['Sport',     ['pallone','racchett','bici','casco','muta','tuta','scarpe da']],
+  ['Viaggio',   ['cuscino','tappi','snack','mascherina','lucchett','sacchett','etichett','bustina','valigia','trolley']]
+];
+function cpGuessCat(txt){
+  const t = String(txt||'').toLowerCase().replace(/^\s*\d{1,3}\s*[x×]\s*/,'').replace(/[@!]\S+/g,'').trim();
+  if(!t) return '';
+  for(const lista of Object.values(CP_TEMPLATES))
+    for(const [cat,cosa] of lista)
+      if(cosa.toLowerCase() === t) return cat;
+  for(const [cat, radici] of CP_GUESS)
+    if(radici.some(x=>t.includes(x))) return cat;
+  return '';
+}
+
+function cpKnownCats(rows){
+  const seen = {};
+  (rows||[]).forEach(r=>{ seen[cpCat(r)] = true; });
+  CATEGORIE_PORTARE.forEach(c=>seen[c]=true);
+  return Object.keys(seen).sort((a,b)=>a.localeCompare(b,'it'));
+}
+
+/* ---------- vista ---------- */
+function secCosaPortare(rows, tid){
+  rows = rows || [];
+  const people = cpPeople();
+  const solo = !people.length;            // viaggio senza partecipanti: una lista e basta
+  let who = cpWho();
+  if(who && !people.includes(who)) who = CP_WHO = '';
+  const tab = solo ? 'mia' : CP_TAB;
+
+  // badge delle schede
+  const mieDaFare = who ? rows.filter(r=>cpMine(r, who, people) && !cpDone(r, who, people)).length : 0;
+  const libere    = rows.filter(r=>cpShared(r) && !String(r.chi||'').trim()).length;
+  const tabs = solo ? '' : `
+    <div class="cp-tabs" role="tablist">
+      <button role="tab" aria-selected="${tab==='mia'}" class="${tab==='mia'?'on':''}" onclick="cpSetTab('mia')">
+        La mia valigia${mieDaFare?`<span class="cp-tab-n" id="cp_tabn_mia">${mieDaFare}</span>`:''}</button>
+      <button role="tab" aria-selected="${tab==='gruppo'}" class="${tab==='gruppo'?'on':''}" onclick="cpSetTab('gruppo')">
+        Per il gruppo${libere?`<span class="cp-tab-n warn">${libere}</span>`:''}</button>
+    </div>`;
+
+  // in "mia" senza sapere chi sei non c'è una valigia da mostrare: prima la domanda
+  if(tab==='mia' && !solo && !who){
+    CP_CATS = [];
+    return tabs + `<div class="sheet p-3 p-md-4 mb-3 cp-pick">
+      <div class="cp-count">Di chi è questa valigia?</div>
+      <div class="cp-sub mb-2">Ognuno spunta le sue cose: dimmi chi sei e ti mostro solo quello che devi portare tu.
+        La scelta resta su questo dispositivo.</div>
+      <div class="cp-pick-list">${people.map(n=>
+        `<button class="cp-chip" onclick="cpSetWho('${jsArg(n)}')">${esc(n)}</button>`).join('')}</div>
+    </div>`;
+  }
+
+  if(!CP_NEW.scope || (CP_NEW.scope==='mia' && !who)) CP_NEW.scope = tab==='gruppo' ? 'gruppo' : (who ? 'mia' : 'tutti');
+  const addBox = cpAddBox(rows, tid, solo, who);
+  return tabs + (tab==='gruppo'
+    ? addBox + cpGroupView(rows, who, people, tid)
+    : cpMyView(rows, who, people, tid, addBox));
+}
+
+function cpSetTab(t){
+  CP_TAB = t==='gruppo' ? 'gruppo' : 'mia';
+  CP_NEW.scope = '';
+  cpSavePrefs();
+  renderSection('cosaportare');
+}
+
+function cpAddBox(rows, tid, solo, who){
+  const cats = cpKnownCats(rows);
+  if(!cats.includes(CP_NEW.cat)) CP_NEW.cat = 'Varie';
+  const sc = (k, testo, title) => `<button type="button" class="cp-chip${CP_NEW.scope===k?' on':''}" data-scope="${k}"
+      title="${esc(title)}" aria-pressed="${CP_NEW.scope===k}" onclick="cpSetScope('${k}')">${testo}</button>`;
+  return `<div class="sheet p-2 p-md-3 mb-3 cp-addbox">
+    <div class="cp-addrow">
+      <input class="form-control" id="cp_newitem" autocomplete="off"
+        placeholder="Cosa serve? es. crema solare, 2x adattatore"
+        aria-label="Nuova voce" oninput="cpGuess(this.value)"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();cpAdd('${jsArg(tid)}')}">
+      <button class="btn btn-stamp" onclick="cpAdd('${jsArg(tid)}')" aria-label="Aggiungi">${ico('plus')}<span class="d-none d-sm-inline"> Aggiungi</span></button>
+    </div>
+    <div class="cp-opts">
+      <label class="cp-chip cp-chip-sel" title="categoria: la scelgo io dal testo, puoi cambiarla">
+        <span>in</span>
+        <select id="cp_newcat" aria-label="Categoria" onchange="CP_NEW.cat=this.value;CP_NEW.manual=true">
+          ${cats.map(c=>`<option value="${esc(c)}"${c===CP_NEW.cat?' selected':''}>${esc(c)}</option>`).join('')}
+        </select>
+      </label>
+      ${solo ? '' : (who ? sc('mia','solo io','la porto e la spunto solo io') : '')
+        + sc('tutti','ognuno la sua','serve a tutti: ognuno spunta la propria')
+        + sc('gruppo','una per il gruppo','ne basta una: qualcuno se la prende')}
+      <button type="button" class="cp-chip${CP_NEW.ess?' on ess':''}" id="cp_ess" aria-pressed="${CP_NEW.ess}"
+        onclick="cpToggleEss()">essenziale</button>
+      <button type="button" class="cp-chip cp-chip-ghost" onclick="cpTemplateModal('${jsArg(tid)}')">${ico('sparkle')} Modelli</button>
+    </div>
+  </div>`;
+}
+
+function cpSetScope(k){
+  CP_NEW.scope = k;
+  document.querySelectorAll('.cp-opts [data-scope]').forEach(b=>{
+    const on = b.getAttribute('data-scope')===k;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false');
+  });
+}
+function cpToggleEss(){
+  CP_NEW.ess = !CP_NEW.ess;
+  const b = document.getElementById('cp_ess');
+  if(b){ b.classList.toggle('on', CP_NEW.ess); b.classList.toggle('ess', CP_NEW.ess); b.setAttribute('aria-pressed', CP_NEW.ess?'true':'false'); }
+}
+// mentre scrivi, la categoria si sposta da sola: finché non la scegli tu
+function cpGuess(txt){
+  if(CP_NEW.manual) return;
+  const parti = String(txt||'').split(/[,\n;]/).map(x=>x.trim()).filter(Boolean);
+  const g = cpGuessCat(parti[parti.length-1] || '');
+  if(!g) return;
+  const sel = document.getElementById('cp_newcat');
+  if(sel && [...sel.options].some(o=>o.value===g)){ sel.value = g; CP_NEW.cat = g; }
+}
+
+/* ---------- scheda "La mia valigia" ---------- */
+function cpMyView(rows, who, people, tid, addBox){
+  const mine = rows.filter(r=>cpMine(r, who, people));
+  const done = mine.filter(r=>cpDone(r, who, people)).length;
+  const tot  = mine.length;
+
+  const header = `<div class="sheet p-3 mb-3 cp-progress">
+    <div class="cp-prog-top">
+      <span class="cp-count" id="cp_count">${cpCountText(done, tot)}</span>
+      <div class="cp-bar${tot && done===tot?' full':''}" id="cp_bar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
+    </div>
+    <div class="cp-sub" id="cp_sub">${cpSubText(done, tot, who)}</div>
+  </div>`;
+
+  if(!tot){
+    CP_CATS = [];
+    return header + addBox + `<div class="sheet empty"><div class="big">${rows.length?'Niente da portare per te, per ora':'La valigia è vuota'}</div>
+      <div>Scrivi qui sopra cosa serve, oppure parti da un modello già pronto.</div>
+      <button class="btn btn-stamp mt-3" onclick="cpTemplateModal('${jsArg(tid)}')">${ico('sparkle')} Parti da un modello</button></div>`;
+  }
+
+  const byCat = {};
+  mine.forEach(r=>{ (byCat[cpCat(r)] = byCat[cpCat(r)] || []).push(r); });
+  // le categorie ancora da finire stanno sopra: è lì che serve guardare
+  CP_CATS = Object.keys(byCat).sort((a,b)=>{
+    const fa = byCat[a].every(r=>cpDone(r, who, people)), fb = byCat[b].every(r=>cpDone(r, who, people));
+    return (fa?1:0)-(fb?1:0) || a.localeCompare(b,'it');
+  });
+
+  const blocks = CP_CATS.map((cat,i)=>{
+    const all = byCat[cat];
+    const todo = all.filter(r=>!cpDone(r, who, people)).sort(cpSort);
+    const fatte = all.filter(r=>cpDone(r, who, people)).sort(cpSort);
+    const closed = !!CP_CLOSED[cat];
+    const showDone = !!CP_SHOWDONE[cat];
+    return `<div class="sheet cp-cat t-acc" id="cp_cat_${i}" data-open="${closed?'false':'true'}">
+      <div class="cp-cat-head">
+        <button class="cp-cat-toggle" id="cp_head_${i}" onclick="cpToggleCat(${i})"
+          aria-expanded="${closed?'false':'true'}" aria-controls="cp_body_${i}">
+          <span class="cp-cat-ico">${ico(cpIcon(cat))}</span>
+          <span class="cp-cat-name">${esc(cat)}</span>
+          <span class="cp-cat-n${todo.length?'':' full'}" id="cp_catn_${i}">${all.length-todo.length}/${all.length}</span>
+        </button>
+        ${cpCatMenu(i)}
+      </div>
+      <div class="t-acc-panel"><div class="t-acc-panel-inner">
+        <div class="cp-body" id="cp_body_${i}">
+          ${todo.map(r=>cpRow(r, who, people)).join('')}
+          ${fatte.length ? `
+            <button class="cp-fold" id="cp_fold_${i}" aria-expanded="${showDone}" onclick="cpToggleDone(${i})">
+              ${ico('check')} ${fatte.length} già in valigia · <span class="cp-fold-act">${showDone?'nascondi':'mostra'}</span></button>
+            <div class="cp-done-list" id="cp_done_${i}"${showDone?'':' hidden'}>${fatte.map(r=>cpRow(r, who, people)).join('')}</div>` : ''}
+        </div>
+      </div></div>
+    </div>`;
+  }).join('');
+
+  return header + addBox + blocks;
+}
+
+function cpCountText(done, tot){ return `${done} di ${tot} ${tot===1?'pronta':'pronte'}`; }
+function cpSubText(done, tot, who){
+  if(!tot) return 'la lista è ancora vuota';
+  const chi = who ? ` · sei <strong>${esc(cpNick(who))}</strong> <button class="cp-link" onclick="cpSetWho('')">cambia</button>` : '';
+  if(done===tot) return `<span class="cp-done-all">valigia pronta, si parte</span>${chi}`;
+  return `mancano ${tot-done} ${tot-done===1?'cosa':'cose'}${chi}`;
+}
+
+// I menu ⋯ stanno dentro il pannello a fisarmonica, che taglia quel che
+// sborda (overflow:hidden e un filter che fa da contenitore anche per i
+// position:fixed). Finché un menu è aperto la sua categoria smette di tagliare.
+document.addEventListener('show.bs.dropdown', e=>{
+  const c = e.target.closest && e.target.closest('.cp-cat'); if(c) c.classList.add('menu-open');
+});
+document.addEventListener('hidden.bs.dropdown', e=>{
+  const c = e.target.closest && e.target.closest('.cp-cat'); if(c) c.classList.remove('menu-open');
+});
+function cpCatMenu(i){
+  return `<div class="dropdown cp-cat-acts">
+    <button class="icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Azioni sulla categoria">⋯</button>
+    <ul class="dropdown-menu dropdown-menu-end cp-menu">
+      <li><button class="dropdown-item" onclick="cpAddHere(${i})">${ico('plus')} Aggiungi qui</button></li>
+      <li><button class="dropdown-item" onclick="cpBulk(${i},true)">${ico('check')} Segna tutte pronte</button></li>
+      <li><button class="dropdown-item" onclick="cpBulk(${i},false)">${ico('undo')} Togli tutte le spunte</button></li>
+    </ul>
+  </div>`;
+}
+function cpRowMenu(r, who){
+  const mia = cpShared(r) && who && cpNames(r.chi).includes(who);
+  return `<div class="dropdown cp-acts" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
+    <button class="icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Azioni su ${esc(r.cosa||'voce')}">⋯</button>
+    <ul class="dropdown-menu dropdown-menu-end cp-menu">
+      <li><button class="dropdown-item" onclick="editRowById('CosaPortare','${jsArg(r.id)}')">${ico('pencil')} Modifica</button></li>
+      ${mia?`<li><button class="dropdown-item" onclick="cpClaim('${jsArg(r.id)}',false)">${ico('x')} Non la porto più io</button></li>`:''}
+      <li><button class="dropdown-item text-danger" onclick="delRow('CosaPortare','${jsArg(r.id)}')">${ico('trash')} Elimina</button></li>
+    </ul>
+  </div>`;
+}
+
 function cpToggleCat(i){
   const c = CP_CATS[i]; if(c==null) return;
   CP_CLOSED[c] = !CP_CLOSED[c];
@@ -4115,315 +4449,223 @@ function cpToggleCat(i){
   const h = $('#cp_head_'+i);
   if(h) h.setAttribute('aria-expanded', CP_CLOSED[c] ? 'false' : 'true');
 }
-
-// ricerca senza ridisegno: nasconde le righe e le categorie rimaste vuote
-function cpSearch(q){
-  CP_Q = String(q||'').toLowerCase().trim();
-  let anyGlobal = 0;
-  CP_CATS.forEach((cat,i)=>{
-    const box = $('#cp_cat_'+i);
-    if(!box) return;
-    let vis = 0;
-    box.querySelectorAll('.cp-row').forEach(row=>{
-      const hit = !CP_Q || (row.getAttribute('data-s')||'').includes(CP_Q);
-      row.style.display = hit ? '' : 'none';
-      if(hit) vis++;
-    });
-    box.style.display = (CP_Q && !vis) ? 'none' : '';
-    if(vis) anyGlobal++;
-    if(CP_Q) box.setAttribute('data-open', 'true');
-    else box.setAttribute('data-open', CP_CLOSED[cat] ? 'false' : 'true');
-  });
-  const none = $('#cp_nores');
-  if(none) none.style.display = (CP_Q && !anyGlobal) ? 'block' : 'none';
-}
-
-// una voce è "mia" se non ha destinatario, se è di tutti, o se mi nomina
-function cpMine(r, me){
-  if(!me) return true;
-  const s = String(r.chi||'').trim();
-  if(!s || s.toLowerCase()==='tutti') return true;
-  return s.split(',').map(x=>x.trim()).includes(me);
-}
-function cpPriRank(r){
-  const s = String(r.priorita||'').toLowerCase();
-  if(s.includes('essenz')) return 0;
-  if(s.includes('consig')) return 1;
-  return 2;
-}
-function cpPriClass(r){
-  const s = String(r.priorita||'').toLowerCase();
-  return s.includes('essenz') ? ' pri-ess' : s.includes('consig') ? ' pri-cons' : '';
-}
-
-function cpRing(done, tot){
-  const pct = tot ? done/tot : 0;
-  const r = 26, c = 2*Math.PI*r;
-  return `<svg width="66" height="66" viewBox="0 0 64 64" class="cp-ring" role="img"
-      aria-label="${done} di ${tot} preparati">
-    <circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--paper-2)" stroke-width="7"/>
-    <circle id="cp_arc" cx="32" cy="32" r="${r}" fill="none" stroke="${pct>=1?'var(--ok)':'var(--stamp)'}"
-      stroke-width="7" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}"
-      stroke-dashoffset="${(c*(1-pct)).toFixed(1)}" transform="rotate(-90 32 32)"
-      style="transition:stroke-dashoffset .3s ease"/>
-    <text id="cp_pct" x="32" y="37" text-anchor="middle" font-family="'JetBrains Mono',monospace"
-      font-size="14" font-weight="500" fill="var(--ink)">${Math.round(pct*100)}%</text>
-  </svg>`;
-}
-
-function cpKnownCats(rows){
-  const seen = {};
-  (rows||[]).forEach(r=>{ const c=String(r.categoria||'Varie').trim()||'Varie'; seen[c]=true; });
-  CATEGORIE_PORTARE.forEach(c=>seen[c]=true);
-  return Object.keys(seen).sort((a,b)=>a.localeCompare(b,'it'));
-}
-
-function secCosaPortare(rows, tid){
-  rows = rows || [];
-  const me = cpWho();
-  const people = partList(CURRENT_DATA).map(pName);
-
-  const mine    = rows.filter(r=>cpMine(r, me));
-  const done    = mine.filter(r=>truthy(r.spuntato)).length;
-  const tot     = mine.length;
-  const visible = mine.filter(r=>
-    CP_FILTER==='fatti'  ? truthy(r.spuntato) :
-    CP_FILTER==='dafare' ? !truthy(r.spuntato) : true);
-
-  const whoSel = people.length ? `
-    <select class="form-select form-select-sm" style="max-width:190px" aria-label="Filtra per persona"
-      onchange="cpSetWho(this.value)">
-      <option value="">Tutta la lista</option>
-      ${people.map(n=>`<option value="${esc(n)}"${n===me?' selected':''}>Solo di ${esc(n)}</option>`).join('')}
-    </select>` : '';
-
-  const cats = cpKnownCats(rows);
-  const addBar = `
-    <div class="sheet p-2 p-md-3 mb-3">
-      <div class="cp-addbar">
-        <select class="form-select form-select-sm" id="cp_newcat" aria-label="Categoria">
-          ${cats.map(c=>`<option value="${esc(c)}"${c===CP_NEWCAT?' selected':''}>${esc(c)}</option>`).join('')}
-        </select>
-        <input class="form-control form-control-sm grow" id="cp_newitem"
-          placeholder="cosa serve?  es: 2x telo mare, crema solare @Marco !essenziale"
-          aria-label="Nuova voce"
-          onkeydown="if(event.key==='Enter'){event.preventDefault();cpAddGlobal('${jsArg(tid)}')}">
-        <button class="btn btn-stamp btn-sm" onclick="cpAddGlobal('${jsArg(tid)}')">+ Aggiungi</button>
-        <button class="btn btn-ghost btn-sm" onclick="cpTemplateModal('${jsArg(tid)}')">${ico('sparkle')} Modelli</button>
-      </div>
-      <div class="cp-hint">separa con la virgola per più voci · <strong>2x</strong> quantità ·
-        <strong>@nome</strong> a chi tocca · <strong>!essenziale</strong> priorità</div>
-    </div>`;
-
-  const header = `
-    <div class="sheet p-3 p-md-4 mb-3">
-      <div class="cp-head">
-        ${cpRing(done, tot)}
-        <div style="flex:1;min-width:140px">
-          <div class="cp-count" id="cp_count">${done} di ${tot} ${tot===1?'cosa pronta':'cose pronte'}</div>
-          <div class="cp-sub" id="cp_sub">${
-            !tot ? 'la lista è ancora vuota'
-            : done===tot ? '<span class="cp-done-all">✓ valigia completa, si parte</span>'
-            : `mancano ${tot-done} ${tot-done===1?'voce':'voci'}${me?` per ${esc(me)}`:''}`
-          }</div>
-        </div>
-        <div class="d-flex gap-2 flex-wrap align-items-center">
-          ${whoSel}
-        </div>
-      </div>
-      ${tot ? `<div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mt-3">
-        <div class="cp-filters">
-          <button class="cp-fil${CP_FILTER==='tutti'?' on':''}" onclick="cpSetFilter('tutti')">Tutte · ${tot}</button>
-          <button class="cp-fil${CP_FILTER==='dafare'?' on':''}" onclick="cpSetFilter('dafare')">Da preparare · ${tot-done}</button>
-          <button class="cp-fil${CP_FILTER==='fatti'?' on':''}" onclick="cpSetFilter('fatti')">Fatte · ${done}</button>
-        </div>
-        <input class="form-control form-control-sm cp-search" type="search" placeholder="cerca nella lista"
-          aria-label="Cerca" value="${esc(CP_Q)}" oninput="cpSearch(this.value)">
-      </div>` : ''}
-    </div>`;
-
-  if(!rows.length){
-    CP_CATS = [];
-    return header + addBar + `<div class="sheet empty"><div class="big">La valigia è vuota</div>
-      <div>Scrivi qui sopra cosa serve, oppure parti da un modello già pronto.</div>
-      <button class="btn btn-stamp mt-3" onclick="cpTemplateModal('${jsArg(tid)}')">${ico('sparkle')} Parti da un modello</button></div>`;
+function cpToggleDone(i){
+  const c = CP_CATS[i]; if(c==null) return;
+  CP_SHOWDONE[c] = !CP_SHOWDONE[c];
+  const box = document.getElementById('cp_done_'+i), b = document.getElementById('cp_fold_'+i);
+  if(box) box.hidden = !CP_SHOWDONE[c];
+  if(b){
+    b.setAttribute('aria-expanded', CP_SHOWDONE[c]?'true':'false');
+    const a = b.querySelector('.cp-fold-act'); if(a) a.textContent = CP_SHOWDONE[c] ? 'nascondi' : 'mostra';
   }
-
-  // raggruppa per categoria; i conteggi restano su TUTTE le voci della persona,
-  // così i numeri non ballano quando cambi filtro
-  const byCat = {};
-  visible.forEach(r=>{ const k = String(r.categoria||'Varie').trim() || 'Varie'; (byCat[k] = byCat[k] || []).push(r); });
-  const allByCat = {};
-  mine.forEach(r=>{ const k = String(r.categoria||'Varie').trim() || 'Varie'; (allByCat[k] = allByCat[k] || []).push(r); });
-
-  CP_CATS = Object.keys(byCat).sort((a,b)=>a.localeCompare(b,'it'));
-
-  if(!CP_CATS.length){
-    return header + addBar + `<div class="sheet empty"><div class="big">${
-      CP_FILTER==='fatti' ? 'Niente di spuntato, per ora' : 'Tutto pronto ✓'}</div>
-      <div>Cambia filtro per vedere il resto della lista.</div></div>`;
-  }
-
-  const blocks = CP_CATS.map((cat,i)=>{
-    const all  = allByCat[cat] || [];
-    const dn   = all.filter(r=>truthy(r.spuntato)).length;
-    const pct  = all.length ? Math.round(dn/all.length*100) : 0;
-    const items = byCat[cat].slice().sort((a,b)=>
-      (truthy(a.spuntato)?1:0)-(truthy(b.spuntato)?1:0)
-      || cpPriRank(a)-cpPriRank(b)
-      || String(a.cosa||'').localeCompare(String(b.cosa||''),'it'));
-    const closed = !!CP_CLOSED[cat];
-    return `<div class="sheet p-2 p-md-3 cp-cat t-acc" id="cp_cat_${i}" data-open="${closed?'false':'true'}">
-      <div class="cp-cat-head">
-        <button class="cp-cat-toggle" id="cp_head_${i}" onclick="cpToggleCat(${i})"
-          aria-expanded="${closed?'false':'true'}" aria-controls="cp_body_${i}">
-          <span class="cp-cat-ico">${ico(cpIcon(cat))}</span>
-          <span class="cp-cat-name">${esc(cat)}</span>
-          <span class="cp-cat-n" id="cp_catn_${i}">${dn}/${all.length}</span>
-          <span class="cp-caret t-acc-chevron">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5"/></svg>
-          </span>
-        </button>
-        <div class="cp-cat-acts">
-          <button class="icon-btn" title="Spunta tutta la categoria" onclick="cpBulk(${i},true)">✓</button>
-          <button class="icon-btn" title="Azzera la categoria" onclick="cpBulk(${i},false)">${ico('refresh')}</button>
-        </div>
-      </div>
-      <div class="cp-bar${pct===100?' full':''}" id="cp_bar_${i}"><i style="width:${pct}%"></i></div>
-      <div class="t-acc-panel"><div class="t-acc-panel-inner">
-        <div class="cp-body" id="cp_body_${i}">
-          ${items.map(r=>cpRow(r)).join('')}
-          <div class="cp-add">
-            <input type="text" id="cp_add_${i}" placeholder="+ aggiungi a ${esc(cat.toLowerCase())}…"
-              aria-label="Aggiungi voce a ${esc(cat)}"
-              onkeydown="if(event.key==='Enter'){event.preventDefault();cpQuickAdd(${i},'${jsArg(tid)}')}">
-          </div>
-        </div>
-      </div></div>
-    </div>`;
-  }).join('');
-
-  const nores = `<div class="sheet empty" id="cp_nores" style="display:none">
-    <div class="big">Nessuna voce trovata</div></div>`;
-
-  return header + addBar + blocks + nores;
+}
+function cpAddHere(i){
+  const c = CP_CATS[i]; if(c==null) return;
+  CP_NEW.cat = c; CP_NEW.manual = true;
+  const sel = document.getElementById('cp_newcat'); if(sel) sel.value = c;
+  const inp = document.getElementById('cp_newitem');
+  if(inp){ inp.scrollIntoView({block:'center'}); inp.focus(); }
 }
 
-function cpRow(r){
-  const on = truthy(r.spuntato);
+function cpRow(r, who, people){
+  const on = cpDone(r, who, people);
   const qta = Math.round(num(r.qta));
-  const chi = String(r.chi||'').trim();
-  const chiTag = (chi && chi.toLowerCase()!=='tutti')
-    ? chi.split(',').map(x=>`<span class="cp-who">${esc(x.trim())}</span>`).join('') : '';
-  const pri = String(r.priorita||'').trim();
-  const priTag = pri ? `<span class="chip ${cpPriRank(r)===0?'pri-ess':cpPriRank(r)===1?'pri-cons':''}">${esc(pri)}</span>` : '';
-  const searchKey = [r.cosa,r.note,chi,pri].map(x=>String(x||'').toLowerCase()).join(' ');
-  return `<div class="cp-row${on?' done':''}${cpPriClass(r)}" id="cp_row_${jsArg(r.id)}"
-      data-s="${esc(searchKey)}" role="checkbox" aria-checked="${on}" tabindex="0"
+  const ess = cpPriRank(r)===0;
+  const altri = !cpShared(r) && String(r.chi||'').trim() && cpFor(r, people).length>1
+    ? cpFor(r, people).filter(n=>n!==who).map(cpNick) : [];
+  const meta = [
+    cpShared(r) ? 'per il gruppo' : '',
+    altri.length ? 'anche ' + altri.join(', ') : '',
+    String(r.note||'').trim()
+  ].filter(Boolean);
+  return `<div class="cp-row${on?' done':''}" id="cp_row_${jsArg(r.id)}"
+      role="checkbox" aria-checked="${on}" tabindex="0"
       onclick="cpToggle('${jsArg(r.id)}')"
       onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cpToggle('${jsArg(r.id)}')}">
-    <span class="cp-check" aria-hidden="true" id="cp_chk_${jsArg(r.id)}" aria-checked="${on}"></span>
+    <span class="cp-check" aria-hidden="true"></span>
     <div class="cp-main">
-      <div class="cp-name">${esc(r.cosa||'(senza nome)')}${qta>1?`<span class="cp-qta">×${qta}</span>`:''}</div>
-      ${(chiTag||priTag)?`<div class="cp-tags">${priTag}${chiTag}</div>`:''}
-      ${r.note?`<div class="cp-note">${esc(r.note)}</div>`:''}
+      <div class="cp-name">${ess?'<span class="cp-ess" title="essenziale">!</span>':''}${esc(r.cosa||'(senza nome)')}${qta>1?`<span class="cp-qta">×${qta}</span>`:''}</div>
+      ${meta.length?`<div class="cp-note">${meta.map(esc).join(' · ')}</div>`:''}
     </div>
-    <div class="cp-acts" onclick="event.stopPropagation()">
-      <button class="icon-btn" title="Modifica" aria-label="Modifica ${esc(r.cosa||'voce')}"
-        onclick="editRowById('CosaPortare','${jsArg(r.id)}')">${ico('pencil')}</button>
-      <button class="icon-btn" title="Elimina" aria-label="Elimina ${esc(r.cosa||'voce')}"
-        onclick="delRow('CosaPortare','${jsArg(r.id)}')">${ico('trash')}</button>
-    </div>
+    ${cpRowMenu(r, who)}
   </div>`;
 }
 
-/* Spunta una voce: aggiorna la riga sul posto (niente salto sotto il dito)
-   e ricalcola solo i numeri. */
+/* ---------- scheda "Per il gruppo" ---------- */
+function cpGroupView(rows, who, people, tid){
+  const shared = rows.filter(cpShared).sort(cpSort);
+  const libere = shared.filter(r=>!String(r.chi||'').trim());
+  const prese  = shared.filter(r=>String(r.chi||'').trim());
+  // le personali che riguardano più di una persona: è qui che si vede chi è indietro
+  const pers = rows.filter(r=>!cpShared(r) && cpFor(r, people).length>1).map(r=>{
+    const per = cpFor(r, people), fatti = cpPackedBy(r, people);
+    return { r, per, mancano: per.filter(n=>!fatti.includes(n)) };
+  }).sort((a,b)=>b.mancano.length-a.mancano.length || cpSort(a.r,b.r));
+
+  const banner = libere.length
+    ? `<div class="cp-banner warn">${libere.length===1?'Una cosa non la porta':`${libere.length} cose non le porta`} ancora nessuno</div>`
+    : shared.length ? `<div class="cp-banner ok">${ico('check')} Ogni cosa del gruppo ha qualcuno che la porta</div>` : '';
+
+  const nome = r => `${cpPriRank(r)===0?'<span class="cp-ess" title="essenziale">!</span>':''}${esc(r.cosa||'(senza nome)')}${Math.round(num(r.qta))>1?`<span class="cp-qta">×${Math.round(num(r.qta))}</span>`:''}`;
+
+  const rigaLibera = r => `<div class="cp-row cp-row-static" id="cp_row_${jsArg(r.id)}">
+    <div class="cp-main"><div class="cp-name">${nome(r)}</div><div class="cp-note">${esc(cpCat(r))}</div></div>
+    <button class="cp-claim" onclick="cpClaim('${jsArg(r.id)}',true)">La porto io</button>
+    ${cpRowMenu(r, who)}
+  </div>`;
+
+  const rigaPresa = r => {
+    const on = truthy(r.spuntato);
+    return `<div class="cp-row${on?' done':''}" id="cp_row_${jsArg(r.id)}" role="checkbox" aria-checked="${on}" tabindex="0"
+        onclick="cpToggle('${jsArg(r.id)}')"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cpToggle('${jsArg(r.id)}')}">
+      <span class="cp-check" aria-hidden="true"></span>
+      <div class="cp-main"><div class="cp-name">${nome(r)}</div><div class="cp-note">${esc(cpCat(r))}</div></div>
+      <span class="cp-tags">${cpNames(r.chi).map(n=>`<span class="cp-who${n===who?' me':''}">${esc(n===who?'tu':cpNick(n))}</span>`).join('')}</span>
+      ${cpRowMenu(r, who)}
+    </div>`;
+  };
+
+  const rigaPers = x => {
+    const fatti = x.per.length - x.mancano.length;
+    const stato = !x.mancano.length ? `<span class="cp-done-all">${ico('check')} tutti pronti</span>`
+      : `${fatti} di ${x.per.length} · ${x.mancano.length<=2 ? 'manca '+x.mancano.map(n=>esc(n===who?'a te':cpNick(n))).join(' e ') : `mancano ${x.mancano.length}`}`;
+    return `<div class="cp-row cp-row-static">
+      <div class="cp-main"><div class="cp-name">${nome(x.r)}</div></div>
+      <span class="cp-stat">${stato}</span>
+    </div>`;
+  };
+
+  const sez = (titolo, html) => `<p class="eyebrow cp-eyebrow">${titolo}</p><div class="sheet cp-list">${html}</div>`;
+
+  if(!shared.length && !pers.length){
+    return `<div class="sheet empty"><div class="big">Niente da dividere, per ora</div>
+      <div>Qui finiscono le cose di cui ne basta una per tutti, come l'adattatore o la crema solare:
+        scrivile qui sopra con "una per il gruppo" e ognuno può dire "La porto io".</div></div>`;
+  }
+  return banner
+    + (libere.length ? sez('Senza nessuno', libere.map(rigaLibera).join('')) : '')
+    + (prese.length  ? sez('Chi porta cosa', prese.map(rigaPresa).join('')) : '')
+    + (pers.length   ? sez('Ognuno la sua · chi è pronto', pers.map(rigaPers).join('')) : '');
+}
+
+/* ---------- spunte ----------
+   La riga cambia sul posto e niente si sposta sotto il dito: la voce
+   finisce fra le "già in valigia" solo al prossimo ridisegno. */
 async function cpToggle(id){
   const r = findRow('CosaPortare', id);
   if(!r) return;
-  const prev = r.spuntato;
-  const next = truthy(prev) ? '' : 'Sì';
-  r.spuntato = next;
-  cpPaintRow(r);
-  cpPaintCounts();
-  updateTabBadges();
+  const people = cpPeople(), who = cpWho();
+  const on = !cpDone(r, who, people);
+  await cpSetMany([r], on);
+}
+
+/* Spunta o toglie più voci con al massimo due chiamate: le condivise
+   (e quelle senza persona) cambiano "spuntato", le personali passano
+   da set_spunta che tocca solo il mio nome. */
+async function cpSetMany(items, on){
+  const people = cpPeople(), who = cpWho();
+  const semplici = items.filter(r=>cpShared(r) || !who);
+  const personali = items.filter(r=>!cpShared(r) && who);
+  const prima = items.map(r=>({ r, spuntato:r.spuntato, spuntato_da:r.spuntato_da }));
+  const seeds = personali.map(r=>({ id:r.id, seed: cpFor(r, people) }));
+  semplici.forEach(r=>{ r.spuntato = on ? 'Sì' : ''; });
+  personali.forEach(r=>cpApplyPersonal(r, who, on, people));
+  items.forEach(cpPaintRow);
+  cpPaintCounts(); updateTabBadges();
   try{
-    await api('update', { sheet:'CosaPortare', record:{ id, viaggio_id:r.viaggio_id, spuntato:next } });
+    const [, res] = await Promise.all([
+      semplici.length ? api('set_flags', { sheet:'CosaPortare', field:'spuntato',
+        values: semplici.map(r=>({ id:r.id, value: on?'Sì':'' })) }) : null,
+      personali.length ? api('set_spunta', { items: seeds, nome: who, on: !!on }) : null
+    ]);
+    // il server rimanda le liste com'erano davvero: dentro ci sono anche le spunte degli altri
+    ((res && res.rows) || []).forEach(x=>{
+      const r = findRow('CosaPortare', x.id);
+      if(r){ r.spuntato = x.spuntato; r.spuntato_da = x.spuntato_da; cpPaintRow(r); }
+    });
+    cpPaintCounts(); updateTabBadges();
+    return true;
   }catch(e){
-    r.spuntato = prev;
-    cpPaintRow(r); cpPaintCounts(); updateTabBadges();
+    prima.forEach(p=>{ p.r.spuntato = p.spuntato; p.r.spuntato_da = p.spuntato_da; cpPaintRow(p.r); });
+    cpPaintCounts(); updateTabBadges();
     if(e instanceof AuthError) sessionExpired(); else toast('Errore: '+e.message,'error');
+    return false;
   }
 }
 
 function cpPaintRow(r){
-  const on = truthy(r.spuntato);
   const row = document.getElementById('cp_row_'+r.id);
-  const chk = document.getElementById('cp_chk_'+r.id);
-  if(row){ row.classList.toggle('done', on); row.setAttribute('aria-checked', on?'true':'false'); }
-  if(chk) chk.setAttribute('aria-checked', on ? 'true' : 'false');
+  if(!row || row.classList.contains('cp-row-static')) return;
+  const on = cpDone(r, cpWho(), cpPeople());
+  row.classList.toggle('done', on);
+  row.setAttribute('aria-checked', on?'true':'false');
 }
 
-/* Ricalcola anello, testo e barre di categoria senza ricostruire le righe. */
+/* Ricalcola i numeri senza ricostruire le righe. */
 function cpPaintCounts(){
-  const me = cpWho();
-  const mine = (CURRENT_DATA.CosaPortare||[]).filter(r=>cpMine(r, me));
-  const tot = mine.length, done = mine.filter(r=>truthy(r.spuntato)).length;
-
-  const arc = document.getElementById('cp_arc');
-  if(arc){
-    const c = 2*Math.PI*26, pct = tot ? done/tot : 0;
-    arc.setAttribute('stroke-dashoffset', (c*(1-pct)).toFixed(1));
-    arc.setAttribute('stroke', pct>=1 ? 'var(--ok)' : 'var(--stamp)');
-    const t = document.getElementById('cp_pct');
-    if(t) t.textContent = Math.round(pct*100)+'%';
-  }
+  const people = cpPeople(), who = cpWho();
+  const rows = (CURRENT_DATA && CURRENT_DATA.CosaPortare) || [];
+  const mine = rows.filter(r=>cpMine(r, who, people));
+  const tot = mine.length, done = mine.filter(r=>cpDone(r, who, people)).length;
   const cnt = document.getElementById('cp_count');
-  if(cnt) cnt.textContent = `${done} di ${tot} ${tot===1?'cosa pronta':'cose pronte'}`;
+  if(cnt) cnt.textContent = cpCountText(done, tot);
   const sub = document.getElementById('cp_sub');
-  if(sub) sub.innerHTML = !tot ? 'la lista è ancora vuota'
-    : done===tot ? '<span class="cp-done-all">✓ valigia completa, si parte</span>'
-    : `mancano ${tot-done} ${tot-done===1?'voce':'voci'}${me?` per ${esc(me)}`:''}`;
-
+  if(sub) sub.innerHTML = cpSubText(done, tot, who);
+  const bar = document.getElementById('cp_bar');
+  if(bar){
+    bar.classList.toggle('full', !!tot && done===tot);
+    const i = bar.querySelector('i'); if(i) i.style.width = (tot?Math.round(done/tot*100):0)+'%';
+  }
+  const tn = document.getElementById('cp_tabn_mia');
+  if(tn) tn.textContent = String(tot-done);
   CP_CATS.forEach((cat,i)=>{
-    const all = mine.filter(r=>(String(r.categoria||'Varie').trim()||'Varie')===cat);
-    const dn = all.filter(r=>truthy(r.spuntato)).length;
+    const all = mine.filter(r=>cpCat(r)===cat);
+    const dn = all.filter(r=>cpDone(r, who, people)).length;
     const n = document.getElementById('cp_catn_'+i);
-    if(n) n.textContent = `${dn}/${all.length}`;
-    const bar = document.getElementById('cp_bar_'+i);
-    if(bar){
-      const pct = all.length ? Math.round(dn/all.length*100) : 0;
-      bar.classList.toggle('full', pct===100);
-      const fill = bar.querySelector('i');
-      if(fill) fill.style.width = pct+'%';
-    }
+    if(n){ n.textContent = `${dn}/${all.length}`; n.classList.toggle('full', dn===all.length); }
   });
 }
 
-/* Spunta/azzera un'intera categoria con una sola chiamata */
+/* Spunta o azzera un'intera categoria, con la possibilità di tornare indietro */
 async function cpBulk(i, on){
   const cat = CP_CATS[i];
   if(!cat) return;
-  const me = cpWho();
-  const items = (CURRENT_DATA.CosaPortare||[]).filter(r=>
-    cpMine(r,me) && (String(r.categoria||'Varie').trim()||'Varie')===cat && truthy(r.spuntato)!==!!on);
-  if(!items.length) return;
-  const before = items.map(r=>r.spuntato);
-  items.forEach(r=>{ r.spuntato = on ? 'Sì' : ''; cpPaintRow(r); });
-  cpPaintCounts(); updateTabBadges();
+  const people = cpPeople(), who = cpWho();
+  const items = ((CURRENT_DATA && CURRENT_DATA.CosaPortare) || []).filter(r=>
+    cpMine(r, who, people) && cpCat(r)===cat && cpDone(r, who, people)!==!!on);
+  if(!items.length){ toast(on?'Già tutto pronto ✓':'Niente da togliere','ok'); return; }
+  const ids = items.map(r=>r.id);
+  if(!await cpSetMany(items, on)) return;
+  renderSection('cosaportare', true);
+  toast(on ? `"${cat}": tutto pronto` : `"${cat}": spunte tolte`, 'ok', { label:'Annulla', fn: async ()=>{
+    const back = ids.map(id=>findRow('CosaPortare', id)).filter(Boolean);
+    if(await cpSetMany(back, !on)) renderSection('cosaportare', true);
+  }});
+}
+
+/* "La porto io" sulle cose del gruppo (e il suo contrario) */
+async function cpClaim(id, on){
+  const r = findRow('CosaPortare', id);
+  if(!r) return;
+  const who = cpWho();
+  if(!who){ toast('Prima dimmi chi sei, nella scheda "La mia valigia"','error'); return; }
+  const prev = r.chi;
+  const list = cpNames(r.chi).filter(n=>n!==who);
+  if(on) list.push(who);
+  r.chi = list.join(', ');
+  renderSection('cosaportare', true); updateTabBadges();
   try{
-    await api('set_flags', { sheet:'CosaPortare', field:'spuntato',
-      values: items.map(r=>({id:r.id, value: on?'Sì':''})) });
-    toast(on?`"${cat}" tutto pronto ✓`:`"${cat}" azzerata`,'ok');
+    await api('update', { sheet:'CosaPortare', record:{ id:r.id, viaggio_id:r.viaggio_id, chi:r.chi } });
+    toast(on ? `${r.cosa||'Voce'}: la porti tu` : `${r.cosa||'Voce'}: torna libera`, 'ok');
   }catch(e){
-    items.forEach((r,k)=>{ r.spuntato = before[k]; cpPaintRow(r); });
-    cpPaintCounts(); updateTabBadges();
+    r.chi = prev;
+    renderSection('cosaportare', true); updateTabBadges();
     if(e instanceof AuthError) sessionExpired(); else toast('Errore: '+e.message,'error');
   }
 }
 
-/* Aggiunta rapida.
+/* ---------- aggiunta ----------
    "2x telo mare @Marco !essenziale, crema" crea due voci ben formate. */
 function cpNormPri(s){
   const x = String(s||'').toLowerCase();
@@ -4456,56 +4698,57 @@ function cpParseLine(txt){
   }).filter(x=>x.cosa);
 }
 
-async function cpAddItems(tid, cat, parsed, restore){
-  const me = cpWho();
-  const records = parsed.map(x=>({
-    viaggio_id: tid, categoria: cat, cosa: x.cosa, qta: x.qta,
-    chi: x.chi || me || '', priorita: x.priorita || '', spuntato: '', note: ''
-  }));
+/* Dalla riga scritta ai record da salvare. Pura: la usano anche i test. */
+function cpBuildRecords(tid, parsed, opt){
+  const o = Object.assign({ scope:'tutti', who:'', cat:'Varie', manual:false, ess:false }, opt||{});
+  return parsed.map(x=>{
+    const gruppo = o.scope==='gruppo';
+    return {
+      viaggio_id: tid,
+      categoria: o.manual ? o.cat : (cpGuessCat(x.cosa) || o.cat || 'Varie'),
+      cosa: x.cosa, qta: x.qta,
+      // @nome vince sul chip: è stato scritto apposta
+      chi: x.chi || (o.scope==='mia' ? o.who : ''),
+      priorita: x.priorita || (o.ess ? 'Essenziale' : ''),
+      spuntato: '', note: '',
+      condivisa: gruppo ? 'Sì' : '', spuntato_da: ''
+    };
+  });
+}
+
+async function cpAdd(tid){
+  const inp = document.getElementById('cp_newitem');
+  if(!inp) return;
+  const parsed = cpParseLine(inp.value);
+  if(!parsed.length){ inp.focus(); return; }
+  const sel = document.getElementById('cp_newcat');
+  if(sel) CP_NEW.cat = sel.value || 'Varie';
+  const records = cpBuildRecords(tid, parsed, {
+    scope: CP_NEW.scope, who: cpWho(), cat: CP_NEW.cat, manual: CP_NEW.manual, ess: CP_NEW.ess });
+  const txt = inp.value;
+  inp.value = ''; inp.disabled = true;
   try{
     const saved = await api('create_many', { sheet:'CosaPortare', records });
     applyLocal('CosaPortare','create_many', saved);
+    CP_NEW.manual = false; CP_NEW.ess = false;
     renderSection('cosaportare', true);
     updateTabBadges();
-    toast(saved.length>1 ? `${saved.length} voci aggiunte ✓` : 'Aggiunto ✓','ok');
-    return saved;
+    const dove = [...new Set(saved.map(cpCat))].join(', ');
+    toast(saved.length>1 ? `${saved.length} voci aggiunte in ${dove}` : `Aggiunto in ${dove}`,'ok');
   }catch(e){
-    if(restore) restore();
+    const again = document.getElementById('cp_newitem');
+    if(again){ again.disabled = false; again.value = txt; }
     if(e instanceof AuthError) sessionExpired(); else toast('Errore: '+e.message,'error');
-    return null;
+    return;
   }
-}
-
-async function cpQuickAdd(i, tid){
-  const box = document.getElementById('cp_add_'+i);
-  if(!box) return;
-  const parsed = cpParseLine(box.value);
-  if(!parsed.length) return;
-  const cat = CP_CATS[i] || 'Varie';
-  const txt = box.value;
-  box.value = ''; box.disabled = true;
-  await cpAddItems(tid, cat, parsed, ()=>{ box.disabled=false; box.value = txt; });
-  const again = document.getElementById('cp_add_'+i);
-  if(again) again.focus();       // resta pronto per la voce successiva
-}
-
-async function cpAddGlobal(tid){
-  const inp = document.getElementById('cp_newitem');
-  const sel = document.getElementById('cp_newcat');
-  if(!inp || !sel) return;
-  const parsed = cpParseLine(inp.value);
-  if(!parsed.length) return;
-  CP_NEWCAT = sel.value || 'Varie';
-  const txt = inp.value;
-  inp.value = ''; inp.disabled = true;
-  await cpAddItems(tid, CP_NEWCAT, parsed, ()=>{ inp.disabled=false; inp.value=txt; });
   const again = document.getElementById('cp_newitem');
-  if(again) again.focus();
+  if(again) again.focus();       // resta pronto per la voce successiva
 }
 
 /* ---------- MODELLI DI VALIGIA ----------
    Liste di partenza pensate per il tipo di viaggio: si selezionano
-   e si aggiungono in blocco, saltando le voci già presenti.        */
+   e si aggiungono in blocco, saltando le voci già presenti.
+   Il quarto elemento 'g' segna le cose di cui ne basta una per il gruppo. */
 const CP_TEMPLATES = {
   'Documenti & soldi': [
     ['Documenti',"Carta d'identità",'Essenziale'], ['Documenti','Passaporto','Essenziale'],
@@ -4517,39 +4760,39 @@ const CP_TEMPLATES = {
     ['Abbigliamento','Magliette','Essenziale'], ['Abbigliamento','Pantaloni',''],
     ['Abbigliamento','Biancheria intima','Essenziale'], ['Abbigliamento','Calzini',''],
     ['Abbigliamento','Pigiama',''], ['Abbigliamento','Felpa o maglione',''],
-    ['Abbigliamento','Giacca leggera',''], ['Scarpe','Scarpe comode','Essenziale'],
-    ['Bagaglio','Sacchetto per il bucato','']
+    ['Abbigliamento','Giacca leggera',''], ['Abbigliamento','Scarpe comode','Essenziale'],
+    ['Viaggio','Sacchetto per il bucato','']
   ],
   'Igiene': [
     ['Igiene','Spazzolino','Essenziale'], ['Igiene','Dentifricio','Essenziale'],
-    ['Igiene','Bagnoschiuma',''], ['Igiene','Shampoo',''], ['Igiene','Deodorante',''],
-    ['Igiene','Spazzola o pettine',''], ['Igiene','Rasoio',''], ['Igiene','Salviette umidificate','']
+    ['Igiene','Bagnoschiuma','','g'], ['Igiene','Shampoo','','g'], ['Igiene','Deodorante',''],
+    ['Igiene','Spazzola o pettine',''], ['Igiene','Rasoio',''], ['Igiene','Salviette umidificate','','g']
   ],
   'Elettronica': [
     ['Elettronica','Caricabatterie telefono','Essenziale'], ['Elettronica','Powerbank','Consigliato'],
-    ['Elettronica','Adattatore di corrente',''], ['Elettronica','Cuffie',''],
-    ['Elettronica','Cavo USB',''], ['Elettronica','Macchina fotografica','']
+    ['Elettronica','Adattatore di corrente','','g'], ['Elettronica','Cuffie',''],
+    ['Elettronica','Cavo USB',''], ['Elettronica','Macchina fotografica','','g']
   ],
   'Farmacia': [
-    ['Farmacia','Medicine personali','Essenziale'], ['Farmacia','Cerotti',''],
-    ['Farmacia','Antidolorifico',''], ['Farmacia','Antistaminico',''],
-    ['Farmacia','Disinfettante',''], ['Farmacia','Contro il mal d\'auto','']
+    ['Farmacia','Medicine personali','Essenziale'], ['Farmacia','Cerotti','','g'],
+    ['Farmacia','Antidolorifico','','g'], ['Farmacia','Antistaminico','','g'],
+    ['Farmacia','Disinfettante','','g'], ['Farmacia','Contro il mal d\'auto','','g']
   ],
   'Mare': [
     ['Mare','Costume','Essenziale'], ['Mare','Telo mare','Essenziale'],
-    ['Mare','Crema solare','Essenziale'], ['Mare','Doposole',''],
+    ['Mare','Crema solare','Essenziale','g'], ['Mare','Doposole','','g'],
     ['Mare','Ciabatte',''], ['Mare','Occhiali da sole',''], ['Mare','Cappello',''],
-    ['Mare','Maschera e boccaglio',''], ['Mare','Borsa da spiaggia','']
+    ['Mare','Maschera e boccaglio',''], ['Mare','Borsa da spiaggia','','g']
   ],
   'Montagna & trekking': [
     ['Montagna','Scarponi da trekking','Essenziale'], ['Montagna','Zaino da giornata','Essenziale'],
     ['Montagna','Borraccia','Essenziale'], ['Montagna','K-way',''], ['Montagna','Pile',''],
-    ['Montagna','Bastoncini',''], ['Montagna','Torcia frontale',''], ['Montagna','Crema solare','']
+    ['Montagna','Bastoncini',''], ['Montagna','Torcia frontale',''], ['Montagna','Crema solare','','g']
   ],
   'Inverno': [
     ['Abbigliamento','Cappotto','Essenziale'], ['Abbigliamento','Sciarpa',''],
     ['Abbigliamento','Guanti',''], ['Abbigliamento','Berretto',''],
-    ['Abbigliamento','Maglia termica',''], ['Scarpe','Scarpe impermeabili','']
+    ['Abbigliamento','Maglia termica',''], ['Abbigliamento','Scarpe impermeabili','']
   ],
   'Bambini': [
     ['Bambini','Pannolini','Essenziale'], ['Bambini','Salviette','Essenziale'],
@@ -4559,17 +4802,42 @@ const CP_TEMPLATES = {
   'In aereo (bagaglio a mano)': [
     ['Viaggio','Carte d\'imbarco','Essenziale'], ['Viaggio','Liquidi sotto i 100ml','Essenziale'],
     ['Viaggio','Cuscino da viaggio',''], ['Viaggio','Tappi per le orecchie',''],
-    ['Viaggio','Snack',''], ['Viaggio','Borraccia vuota','']
+    ['Viaggio','Snack','','g'], ['Viaggio','Borraccia vuota','']
   ]
 };
+
+/* I record di un insieme di modelli, saltando quello che c'è già.
+   per = 'tutti' (ognuno la sua) o il nome di chi le vuole solo per sé. */
+function cpTemplateRecords(tid, picked, existing, per){
+  const have = {};
+  (existing||[]).forEach(r=>{ have[(String(r.categoria||'')+'|'+String(r.cosa||'')).toLowerCase().trim()] = true; });
+  const solo = per && per !== 'tutti';
+  const records = [];
+  picked.forEach(n=>(CP_TEMPLATES[n]||[]).forEach(([cat,cosa,pri,g])=>{
+    const k = (cat+'|'+cosa).toLowerCase().trim();
+    if(have[k]) return;
+    have[k] = true;
+    // se la lista è solo mia, non ha senso metterne una "per il gruppo"
+    const gruppo = g==='g' && !solo;
+    records.push({ viaggio_id: tid, categoria: cat, cosa, qta:'', chi: solo ? per : '',
+      priorita: pri||'', spuntato:'', note:'', condivisa: gruppo ? 'Sì' : '', spuntato_da:'' });
+  }));
+  return records;
+}
 
 function cpTemplateModal(tid){
   ensureModal();
   const names = Object.keys(CP_TEMPLATES);
+  const who = cpWho(), people = cpPeople();
   $('#mTitle').textContent = 'Modelli di valigia';
   $('#mBody').innerHTML = `
     <p style="font-size:.88rem;color:var(--ink-soft)">
       Scegli i pacchetti che ti servono: aggiungo le voci mancanti, senza toccare quelle che hai già.</p>
+    ${people.length && who ? `<div class="cp-opts mb-3" role="radiogroup" aria-label="Per chi">
+      <span style="font-size:.8rem;color:var(--muted)">per</span>
+      <label class="cp-chip"><input type="radio" name="tpl_per" value="tutti" checked> tutto il gruppo</label>
+      <label class="cp-chip"><input type="radio" name="tpl_per" value="${esc(who)}"> solo me</label>
+    </div>` : ''}
     <div class="row g-2" id="tplBox">
       ${names.map((n,i)=>`<div class="col-12 col-md-6">
         <label class="tpl-card d-block" for="tpl_${i}">
@@ -4584,19 +4852,8 @@ function cpTemplateModal(tid){
   $('#mSave').onclick = ()=> withBtnLoading($('#mSave'), 'Aggiungo…', async ()=>{
     const picked = [...document.querySelectorAll('.tpl-one')].filter(c=>c.checked).map(c=>c.value);
     if(!picked.length){ toast('Seleziona almeno un modello','error'); return; }
-    const have = {};
-    (CURRENT_DATA.CosaPortare||[]).forEach(r=>{
-      have[(String(r.categoria||'')+'|'+String(r.cosa||'')).toLowerCase().trim()] = true;
-    });
-    const me = cpWho();
-    const records = [];
-    picked.forEach(n=>CP_TEMPLATES[n].forEach(([cat,cosa,pri])=>{
-      const k = (cat+'|'+cosa).toLowerCase().trim();
-      if(have[k]) return;
-      have[k] = true;
-      records.push({ viaggio_id: tid, categoria: cat, cosa, qta:'', chi: me||'',
-        priorita: pri||'', spuntato:'', note:'' });
-    }));
+    const perEl = document.querySelector('input[name="tpl_per"]:checked');
+    const records = cpTemplateRecords(tid, picked, CURRENT_DATA.CosaPortare, perEl ? perEl.value : 'tutti');
     if(!records.length){ MODAL.hide(); toast('Avevi già tutto ✓','ok'); return; }
     const saved = await api('create_many', { sheet:'CosaPortare', records });
     applyLocal('CosaPortare','create_many', saved);
@@ -5087,12 +5344,13 @@ const FIELD_ORDER = {
   Alloggi:['struttura','checkin','ora_checkin','checkout','ora_checkout','notti','persone','totale','prezzo_notte','prezzo_testa','prezzo_testa_notte','extra','link','indirizzo','mappa_link','posizione','pnr','valutazione','scelto','note'],
   Spese:['data','descrizione','categoria','pagato_da','paganti','totale','prezzo_testa','note'],
   CoseDaFare:['attivita','tipo','posizione','durata','quando','data','ora','persone','costo','prezzo_testa','prenotazione_req','link','note','confermata'],
-  CosaPortare:['categoria','cosa','qta','chi','priorita','spuntato','note'],
+  // niente "spuntato" qui: per le voci personali la spunta è di ognuno e si dà dalla lista
+  CosaPortare:['categoria','cosa','qta','chi','condivisa','priorita','note'],
   Contatti:['categoria','nome','telefono','email','link','indirizzo','mappa_link','note'],
   InfoDest:['sezione','chiave','valore','link'],
 };
 
-const BOOL_FIELDS = ['scelto','confermata','spuntato','prenotazione_req','bagaglio'];
+const BOOL_FIELDS = ['scelto','confermata','spuntato','prenotazione_req','bagaglio','condivisa'];
 const AREA_FIELDS = ['note'];
 const NUM_FIELDS = ['totale','prezzo_notte','prezzo_testa','prezzo_testa_notte','extra','costo','notti','persone','qta','valutazione','n_persone','tratta','opzione','costo_bagaglio'];
 const INT_FIELDS = ['persone','notti','qta','n_persone','tratta','opzione','valutazione'];
@@ -5204,9 +5462,11 @@ const TIPI_ATTIVITA = [
   'Sport','Sport acquatico','Tour','Trekking','Viaggio','Visita'
 ].sort((a,b)=>a.localeCompare(b,'it'));
 
+// Erano 18 e si pestavano i piedi (Elettronica/Tecnologia, Bagaglio/Viaggio,
+// Scarpe/Abbigliamento). Le vecchie restano visibili dove sono già usate.
 const CATEGORIE_PORTARE = [
-  'Abbigliamento','Accessori','Attrezzatura','Bagaglio','Bambini','Casa','Cucina','Documenti',
-  'Elettronica','Farmacia','Igiene','Intrattenimento','Mare','Montagna','Scarpe','Sport','Tecnologia','Viaggio'
+  'Abbigliamento','Bambini','Documenti','Elettronica','Farmacia','Igiene',
+  'Mare','Montagna','Sport','Varie','Viaggio'
 ].sort((a,b)=>a.localeCompare(b,'it'));
 
 const TIPI_DOC = ["Carta d'identità",'Passaporto','Patente'];
@@ -6764,12 +7024,15 @@ function buildDossier(o){
   }
 
   if(o.cp && (d.CosaPortare||[]).length){
+    const people = partList(d).map(pName);
     const byCat = {};
     (d.CosaPortare||[]).forEach(r=>{ const k=String(r.categoria||'Varie').trim()||'Varie'; (byCat[k]=byCat[k]||[]).push(r); });
     out.push(`<div class="pd-sec pd-break"><h2>${ico('suitcase')} Cosa portare</h2><div class="pd-cols">${
       Object.keys(byCat).sort((a,b)=>a.localeCompare(b,'it')).map(cat=>`<div class="pd-box">
         <div class="pd-day">${esc(cat)}</div>
-        ${byCat[cat].map(r=>`<div>${truthy(r.spuntato)?'☑':'☐'} ${esc(r.cosa||'')}${Math.round(num(r.qta))>1?' ×'+Math.round(num(r.qta)):''}${r.chi&&String(r.chi).toLowerCase()!=='tutti'?` <span class="pd-note">(${esc(r.chi)})</span>`:''}</div>`).join('')}
+        ${byCat[cat].map(r=>`<div>${cpDoneAll(r, people)?'☑':'☐'} ${esc(r.cosa||'')}${Math.round(num(r.qta))>1?' ×'+Math.round(num(r.qta)):''}${
+          cpShared(r) ? ` <span class="pd-note">(per il gruppo${String(r.chi||'').trim()?': '+esc(r.chi):', da assegnare'})</span>`
+          : r.chi&&String(r.chi).toLowerCase()!=='tutti'?` <span class="pd-note">(${esc(r.chi)})</span>`:''}</div>`).join('')}
       </div>`).join('')
     }</div></div>`);
   }
