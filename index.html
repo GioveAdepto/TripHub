@@ -4099,10 +4099,10 @@ async function cdfAddFromBar(tid){
    (2x telo mare @Marco !essenziale) funziona ancora, ma non è più
    l'unico modo di dire queste cose.
    ============================================================ */
-let CP_TAB       = 'mia';     // 'mia' | 'gruppo'
+let CP_TAB       = 'mia';     // 'mia' | 'gruppo' | 'consigli'
 let CP_WHO       = null;      // null = non ancora letto
-let CP_CLOSED    = {};        // categoria -> chiusa
-let CP_SHOWDONE  = {};        // categoria -> voci fatte in vista
+let CP_STATO     = 'tutte';   // 'tutte' | 'dafare' | 'fatte'
+let CP_CATF      = '';        // categoria filtrata, '' = tutte
 let CP_CATS      = [];        // categorie nell'ordine mostrato (scheda "mia")
 let CP_NEW       = { cat:'Varie', manual:false, scope:'', ess:false };
 let CNS_GUIDA    = '';        // guida scelta a mano nei Consigli ('' = quella indovinata)
@@ -4119,20 +4119,21 @@ function cpCat(r){ return String(r.categoria||'Varie').trim() || 'Varie'; }
 /* preferenze di vista: restano su questo dispositivo, per viaggio */
 function cpPrefKey(){ return 'triphub_cp_' + (CURRENT_TRIP ? CURRENT_TRIP.id : ''); }
 function cpReset(){
-  CP_TAB='mia'; CP_WHO=null; CP_CLOSED={}; CP_SHOWDONE={}; CNS_GUIDA='';
+  CP_TAB='mia'; CP_WHO=null; CP_STATO='tutte'; CP_CATF=''; CNS_GUIDA='';
   CP_NEW = { cat:'Varie', manual:false, scope:'', ess:false };
   try{
     const raw = localStorage.getItem(cpPrefKey());
     if(raw){
       const p = JSON.parse(raw);
       CP_TAB = ['gruppo','consigli'].includes(p.tab) ? p.tab : 'mia';
-      CP_CLOSED = p.closed||{};
+      CP_STATO = ['tutte','dafare','fatte'].includes(p.stato) ? p.stato : 'tutte';
+      CP_CATF = String(p.cat||'');
       CNS_GUIDA = CNS_GUIDE[p.guida] ? p.guida : '';
     }
   }catch(_){}
 }
 function cpSavePrefs(){
-  try{ localStorage.setItem(cpPrefKey(), JSON.stringify({tab:CP_TAB, closed:CP_CLOSED, guida:CNS_GUIDA})); }catch(_){}
+  try{ localStorage.setItem(cpPrefKey(), JSON.stringify({tab:CP_TAB, stato:CP_STATO, cat:CP_CATF, guida:CNS_GUIDA})); }catch(_){}
 }
 
 function cpWhoKey(){ return 'triphub_who_' + (CURRENT_TRIP ? CURRENT_TRIP.id : ''); }
@@ -4353,10 +4354,33 @@ function cpGuess(txt){
 }
 
 /* ---------- scheda "La mia valigia" ---------- */
+/* "La mia valigia" è una lista sola, sempre aperta. Le categorie a
+   fisarmonica e le voci fatte richiuse costringevano ad aprire e
+   chiudere per vedere cosa c'era: in cima ci sono invece due filtri,
+   lo stato (da fare / tutte / fatte) e una riga di chip con le
+   categorie, che portano subito dove serve. */
 function cpMyView(rows, who, people, tid, addBox){
   const mine = rows.filter(r=>cpMine(r, who, people));
   const done = mine.filter(r=>cpDone(r, who, people)).length;
   const tot  = mine.length;
+
+  const byCat = {};
+  mine.forEach(r=>{ (byCat[cpCat(r)] = byCat[cpCat(r)] || []).push(r); });
+  // le categorie ancora da finire stanno prima: è lì che serve guardare
+  CP_CATS = Object.keys(byCat).sort((a,b)=>{
+    const fa = byCat[a].every(r=>cpDone(r, who, people)), fb = byCat[b].every(r=>cpDone(r, who, people));
+    return (fa?1:0)-(fb?1:0) || a.localeCompare(b,'it');
+  });
+  if(CP_CATF && !byCat[CP_CATF]) CP_CATF = '';
+
+  const st = (k, testo, n) => `<button class="cp-seg${CP_STATO===k?' on':''}" aria-pressed="${CP_STATO===k}"
+      onclick="cpSetStato('${k}')">${testo} <span class="cp-seg-n" id="cp_stn_${k}">${n}</span></button>`;
+  const chip = (cat, i) => {
+    const all = byCat[cat], left = all.filter(r=>!cpDone(r, who, people)).length;
+    return `<button class="cp-catchip${CP_CATF===cat?' on':''}${left?'':' full'}" aria-pressed="${CP_CATF===cat}"
+        onclick="cpSetCatF(${i})">${ico(cpIcon(cat))} ${esc(cat)}
+        <span class="cp-catchip-n" id="cp_chipn_${i}">${left ? left : ico('check')}</span></button>`;
+  };
 
   const header = `<div class="sheet p-3 mb-3 cp-progress">
     <div class="cp-prog-top">
@@ -4364,53 +4388,64 @@ function cpMyView(rows, who, people, tid, addBox){
       <div class="cp-bar${tot && done===tot?' full':''}" id="cp_bar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
     </div>
     <div class="cp-sub" id="cp_sub">${cpSubText(done, tot, who)}</div>
+    ${tot ? `<div class="cp-filtri">
+      <div class="cp-segs" role="group" aria-label="Quali voci">
+        ${st('tutte','Tutte',tot)}${st('dafare','Da fare',tot-done)}${st('fatte','Fatte',done)}
+      </div>
+      ${CP_CATS.length>1 ? `<div class="cp-catchips" role="group" aria-label="Categoria">
+        <button class="cp-catchip${CP_CATF?'':' on'}" aria-pressed="${!CP_CATF}" onclick="cpSetCatF(-1)">Tutte le categorie</button>
+        ${CP_CATS.map(chip).join('')}
+      </div>` : ''}
+    </div>` : ''}
   </div>`;
 
   if(!tot){
-    CP_CATS = [];
     return header + addBox + `<div class="sheet empty"><div class="big">${rows.length?'Niente da portare per te, per ora':'La valigia è vuota'}</div>
       <div>Scrivi qui sopra cosa serve, oppure parti da un modello già pronto.</div>
       <button class="btn btn-stamp mt-3" onclick="cpTemplateModal('${jsArg(tid)}')">${ico('sparkle')} Parti da un modello</button>
       <div class="mt-2"><button class="cp-link" onclick="cpSetTab('consigli')">Non sai cosa mettere? Guarda i consigli</button></div></div>`;
   }
 
-  const byCat = {};
-  mine.forEach(r=>{ (byCat[cpCat(r)] = byCat[cpCat(r)] || []).push(r); });
-  // le categorie ancora da finire stanno sopra: è lì che serve guardare
-  CP_CATS = Object.keys(byCat).sort((a,b)=>{
-    const fa = byCat[a].every(r=>cpDone(r, who, people)), fb = byCat[b].every(r=>cpDone(r, who, people));
-    return (fa?1:0)-(fb?1:0) || a.localeCompare(b,'it');
-  });
-
+  const passa = r => CP_STATO==='dafare' ? !cpDone(r, who, people)
+                   : CP_STATO==='fatte'  ?  cpDone(r, who, people) : true;
+  // l'indice resta quello di CP_CATS, anche con il filtro: lo usano menu e contatori
   const blocks = CP_CATS.map((cat,i)=>{
+    if(CP_CATF && CP_CATF!==cat) return '';
     const all = byCat[cat];
-    const todo = all.filter(r=>!cpDone(r, who, people)).sort(cpSort);
-    const fatte = all.filter(r=>cpDone(r, who, people)).sort(cpSort);
-    const closed = !!CP_CLOSED[cat];
-    const showDone = !!CP_SHOWDONE[cat];
-    return `<div class="sheet cp-cat t-acc" id="cp_cat_${i}" data-open="${closed?'false':'true'}">
+    const items = all.filter(passa).sort((a,b)=>
+      (cpDone(a, who, people)?1:0)-(cpDone(b, who, people)?1:0) || cpSort(a,b));
+    if(!items.length) return '';
+    const dn = all.filter(r=>cpDone(r, who, people)).length;
+    return `<div class="sheet cp-cat" id="cp_cat_${i}">
       <div class="cp-cat-head">
-        <button class="cp-cat-toggle" id="cp_head_${i}" onclick="cpToggleCat(${i})"
-          aria-expanded="${closed?'false':'true'}" aria-controls="cp_body_${i}">
-          <span class="cp-cat-ico">${ico(cpIcon(cat))}</span>
-          <span class="cp-cat-name">${esc(cat)}</span>
-          <span class="cp-cat-n${todo.length?'':' full'}" id="cp_catn_${i}">${all.length-todo.length}/${all.length}</span>
-        </button>
+        <span class="cp-cat-ico">${ico(cpIcon(cat))}</span>
+        <span class="cp-cat-name">${esc(cat)}</span>
+        <span class="cp-cat-n${dn===all.length?' full':''}" id="cp_catn_${i}">${dn}/${all.length}</span>
         ${cpCatMenu(i)}
       </div>
-      <div class="t-acc-panel"><div class="t-acc-panel-inner">
-        <div class="cp-body" id="cp_body_${i}">
-          ${todo.map(r=>cpRow(r, who, people)).join('')}
-          ${fatte.length ? `
-            <button class="cp-fold" id="cp_fold_${i}" aria-expanded="${showDone}" onclick="cpToggleDone(${i})">
-              ${ico('check')} ${fatte.length} già in valigia · <span class="cp-fold-act">${showDone?'nascondi':'mostra'}</span></button>
-            <div class="cp-done-list" id="cp_done_${i}"${showDone?'':' hidden'}>${fatte.map(r=>cpRow(r, who, people)).join('')}</div>` : ''}
-        </div>
-      </div></div>
+      <div class="cp-body">${items.map(r=>cpRow(r, who, people)).join('')}</div>
     </div>`;
   }).join('');
 
-  return header + addBox + blocks;
+  return header + addBox + (blocks || `<div class="sheet empty"><div class="big">${
+      CP_STATO==='fatte' ? 'Niente di spuntato, per ora' : 'Qui è tutto pronto'}</div>
+    <div>Cambia filtro per vedere il resto della lista.</div></div>`);
+}
+
+function cpSetStato(k){
+  CP_STATO = ['tutte','dafare','fatte'].includes(k) ? k : 'tutte';
+  cpSavePrefs();
+  renderSection('cosaportare', true);
+}
+// stessa categoria due volte = torna a tutte, come un filtro qualunque
+function cpSetCatF(i){
+  const c = i>=0 ? CP_CATS[i] : '';
+  CP_CATF = (c && c!==CP_CATF) ? c : '';
+  cpSavePrefs();
+  renderSection('cosaportare', true);
+  // la riga dei chip scorre: il chip scelto resta in vista invece di finire tagliato a destra
+  const on = document.querySelector('.cp-catchip.on');
+  if(on && on.parentElement) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.clientWidth/2 + on.clientWidth/2;
 }
 
 function cpCountText(done, tot){ return `${done} di ${tot} ${tot===1?'pronta':'pronte'}`; }
@@ -4421,15 +4456,6 @@ function cpSubText(done, tot, who){
   return `mancano ${tot-done} ${tot-done===1?'cosa':'cose'}${chi}`;
 }
 
-// I menu ⋯ stanno dentro il pannello a fisarmonica, che taglia quel che
-// sborda (overflow:hidden e un filter che fa da contenitore anche per i
-// position:fixed). Finché un menu è aperto la sua categoria smette di tagliare.
-document.addEventListener('show.bs.dropdown', e=>{
-  const c = e.target.closest && e.target.closest('.cp-cat'); if(c) c.classList.add('menu-open');
-});
-document.addEventListener('hidden.bs.dropdown', e=>{
-  const c = e.target.closest && e.target.closest('.cp-cat'); if(c) c.classList.remove('menu-open');
-});
 function cpCatMenu(i){
   return `<div class="dropdown cp-cat-acts">
     <button class="icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Azioni sulla categoria">⋯</button>
@@ -4452,25 +4478,6 @@ function cpRowMenu(r, who){
   </div>`;
 }
 
-function cpToggleCat(i){
-  const c = CP_CATS[i]; if(c==null) return;
-  CP_CLOSED[c] = !CP_CLOSED[c];
-  cpSavePrefs();
-  const el = $('#cp_cat_'+i);
-  if(el) el.setAttribute('data-open', CP_CLOSED[c] ? 'false' : 'true');
-  const h = $('#cp_head_'+i);
-  if(h) h.setAttribute('aria-expanded', CP_CLOSED[c] ? 'false' : 'true');
-}
-function cpToggleDone(i){
-  const c = CP_CATS[i]; if(c==null) return;
-  CP_SHOWDONE[c] = !CP_SHOWDONE[c];
-  const box = document.getElementById('cp_done_'+i), b = document.getElementById('cp_fold_'+i);
-  if(box) box.hidden = !CP_SHOWDONE[c];
-  if(b){
-    b.setAttribute('aria-expanded', CP_SHOWDONE[c]?'true':'false');
-    const a = b.querySelector('.cp-fold-act'); if(a) a.textContent = CP_SHOWDONE[c] ? 'nascondi' : 'mostra';
-  }
-}
 function cpAddHere(i){
   const c = CP_CATS[i]; if(c==null) return;
   CP_NEW.cat = c; CP_NEW.manual = true;
@@ -4631,11 +4638,19 @@ function cpPaintCounts(){
   }
   const tn = document.getElementById('cp_tabn_mia');
   if(tn) tn.textContent = String(tot-done);
+  [['tutte',tot],['dafare',tot-done],['fatte',done]].forEach(([k,n])=>{
+    const e = document.getElementById('cp_stn_'+k); if(e) e.textContent = String(n);
+  });
   CP_CATS.forEach((cat,i)=>{
     const all = mine.filter(r=>cpCat(r)===cat);
     const dn = all.filter(r=>cpDone(r, who, people)).length;
     const n = document.getElementById('cp_catn_'+i);
     if(n){ n.textContent = `${dn}/${all.length}`; n.classList.toggle('full', dn===all.length); }
+    const c = document.getElementById('cp_chipn_'+i);
+    if(c){
+      c.innerHTML = dn<all.length ? String(all.length-dn) : ico('check');
+      c.parentElement.classList.toggle('full', dn===all.length);
+    }
   });
 }
 

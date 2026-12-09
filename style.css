@@ -267,17 +267,12 @@ label.form-label{font-size:.78rem;font-weight:600;color:var(--ink-soft);margin-b
 .cp-chip input[type=radio]{accent-color:var(--ink)}
 
 .cp-cat{margin-bottom:.7rem;padding:0}
-.cp-cat-head{display:flex;align-items:center;gap:.3rem;padding:.35rem .5rem .35rem .3rem}
-.cp-cat-toggle{display:flex;align-items:center;gap:.55rem;flex:1;min-width:0;background:none;
-  border:none;text-align:left;padding:.3rem .4rem;cursor:pointer;color:inherit}
-.cp-cat-toggle:hover .cp-cat-name{color:var(--stamp)}
+.cp-cat-head{display:flex;align-items:center;gap:.55rem;padding:.45rem .5rem .45rem .7rem}
 .cp-cat-ico{flex:none;width:1.4rem;text-align:center;color:var(--ink-soft)}
 .cp-cat-name{font-family:'Fraunces',serif;font-weight:600;font-size:1rem;flex:1;min-width:0}
 .cp-cat-n{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);flex:none}
 .cp-cat-n.full{color:var(--ok)}
 .cp-cat-acts{flex:none}
-.cp-cat.menu-open{position:relative;z-index:5}
-.cp-cat.menu-open .t-acc-panel-inner{overflow:visible;filter:none}
 .cp-menu{background:#fbf8f0;border-color:var(--line);font-size:.88rem}
 .cp-menu .ico{margin-right:.35rem}
 .cp-body{border-top:1px solid var(--paper-2)}
@@ -313,10 +308,25 @@ label.form-label{font-size:.78rem;font-weight:600;color:var(--ink-soft);margin-b
 .cp-acts .icon-btn,.cp-cat-acts .icon-btn{color:var(--muted);font-size:1.05rem;letter-spacing:1px}
 .cp-stat{flex:none;font-size:.76rem;color:var(--muted);text-align:right}
 
-.cp-fold{display:flex;align-items:center;gap:.35rem;width:100%;border:0;border-top:1px dashed var(--line);
-  background:none;padding:.55rem .9rem;font-size:.8rem;color:var(--ok);font-weight:500;text-align:left;cursor:pointer}
-.cp-fold-act{text-decoration:underline}
-.cp-done-list{border-top:1px solid var(--paper-2)}
+/* filtri in cima alla valigia: stato a segmenti, categorie in una riga che scorre */
+.cp-filtri{margin-top:.75rem;display:flex;flex-direction:column;gap:.5rem}
+.cp-segs{display:flex;gap:2px;background:var(--paper-2);border-radius:10px;padding:2px;align-self:flex-start}
+.cp-seg{border:0;background:none;border-radius:8px;padding:.3rem .75rem;font-size:.8rem;font-weight:600;
+  color:var(--ink-soft);cursor:pointer;white-space:nowrap}
+.cp-seg.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.cp-seg-n{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);font-weight:500}
+.cp-catchips{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;
+  margin:0 -1rem;padding-left:1rem;padding-right:1rem;-webkit-overflow-scrolling:touch}
+.cp-catchips::-webkit-scrollbar{display:none}
+.cp-catchip{flex:none;display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--line);
+  background:var(--card-2);border-radius:20px;font-size:.78rem;padding:.22rem .65rem;color:var(--ink-soft);
+  cursor:pointer;white-space:nowrap}
+.cp-catchip:hover{border-color:var(--stamp)}
+.cp-catchip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.cp-catchip-n{font-family:'JetBrains Mono',monospace;font-size:.68rem;background:rgba(209,98,42,.14);
+  color:var(--stamp-dk);border-radius:20px;padding:0 .35rem;min-width:1.1rem;text-align:center}
+.cp-catchip.full .cp-catchip-n{background:transparent;color:var(--ok)}
+.cp-catchip.on .cp-catchip-n{background:rgba(255,255,255,.18);color:var(--paper)}
 
 .cp-banner{border-radius:10px;padding:.55rem .8rem;font-size:.85rem;margin-bottom:.6rem}
 .cp-banner.warn{background:#fbeee6;border:1px solid #f0c7ad;color:var(--stamp-dk)}
@@ -680,8 +690,6 @@ label.form-label{font-size:.78rem;font-weight:600;color:var(--ink-soft);margin-b
 /* ---- innesti su TripHub ---- */
 .t-tab .cdf-n{position:relative;z-index:1}
 @media (max-width:430px){ .t-tab{padding:4px 7px;font-size:.72rem} }
-.cp-cat .t-acc-chevron svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;
-  stroke-linecap:round;stroke-linejoin:round}
 
 /* ==========================================================
    VISITA GUIDATA
