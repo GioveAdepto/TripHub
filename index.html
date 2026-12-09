@@ -4504,7 +4504,7 @@ function cpRow(r, who, people){
     <span class="cp-check" aria-hidden="true"></span>
     <div class="cp-main">
       <div class="cp-name">${ess?'<span class="cp-ess" title="essenziale">!</span>':''}${esc(r.cosa||'(senza nome)')}${qta>1?`<span class="cp-qta">×${qta}</span>`:''}</div>
-      ${meta.length?`<div class="cp-note">${meta.map(esc).join(' · ')}</div>`:''}
+      ${meta.length?`<div class="cp-note cp-note-1" title="${esc(meta.join(' · '))}">${meta.map(esc).join(' · ')}</div>`:''}
     </div>
     ${cpRowMenu(r, who)}
   </div>`;
@@ -5166,8 +5166,7 @@ function cnsView(rows, tid, who, people){
       return `<div class="cns-voce">
         <div class="cns-main">
           <div class="cp-name">${pri==='Essenziale'?'<span class="cp-ess" title="essenziale">!</span>':''}${esc(cosa)}</div>
-          ${modelli?`<div class="cns-modelli">${esc(modelli)}</div>`:''}
-          ${nota?`<div class="cp-note">${esc(nota)}</div>`:''}
+          ${(modelli||nota)?`<div class="cns-dett">${[nota, modelli?'es. '+modelli:''].filter(Boolean).map(esc).join(' · ')}</div>`:''}
         </div>
         ${c ? `<span class="cns-in" title="è già nella lista">${ico('check')}<span class="d-none d-sm-inline"> in lista</span></span>`
             : `<button class="cp-claim" onclick="cnsAdd('${jsArg(tid)}',${i})" aria-label="Metti in valigia: ${esc(cosa)}">${ico('plus')}<span class="d-none d-sm-inline"> valigia</span></button>`}
