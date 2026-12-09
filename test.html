@@ -492,6 +492,33 @@ describe('cosa portare: aggiunta', ()=>{
   eq('i modelli usano solo categorie della lista', [...new Set(nomiModelli)].filter(c=>!leggi('CATEGORIE_PORTARE').includes(c)), []);
 });
 
+describe('consigli', ()=>{
+  const g = (destinazione, data_inizio) => W.cnsGuess({ destinazione, data_inizio: data_inizio || '' });
+  eq('Rovaniemi è freddo artico',      g('Rovaniemi'), 'artico');
+  eq('anche scritto in un altro modo', g('Lapland, Finlandia'), 'artico');
+  eq('Alta Badia è neve, non artico',  g('Alta Badia'), 'neve');
+  eq('posto ignoto, gennaio: città d\'inverno', g('Madrid', '2099-01-15'), 'citta_fredda');
+  eq('posto ignoto, giugno: città col caldo',    g('Madrid', '2099-06-10'), 'citta_calda');
+  eq('senza date non si rompe',        g(''), 'citta_calda');
+
+  const guide = leggi('CNS_GUIDE');
+  const voci = Object.values(guide).flatMap(x=>x.strati.flatMap(s=>s.voci));
+  eq('le voci usano solo categorie della lista',
+     [...new Set(voci.map(v=>v[0]))].filter(c=>!leggi('CATEGORIE_PORTARE').includes(c)), []);
+  eq('le icone delle guide esistono',
+     Object.values(guide).map(x=>x.icona).filter(n=>!W.document.getElementById('i-'+n)), []);
+  ok('ogni guida ha almeno un outfit', Object.values(guide).every(x=>x.outfit.length));
+
+  const stivali = voci.find(v=>/stivali da neve/i.test(v[1]));
+  const r = W.cnsRecord('T', stivali, 'tutti');
+  ok('i modelli finiscono nella nota', r.note.indexOf('Sorel') >= 0, r.note);
+  eq('vale per tutti, ognuno il suo', [r.chi, r.condivisa, r.priorita], ['', '', 'Essenziale']);
+  const scalda = voci.find(v=>v[5]==='g');
+  eq('le cose del gruppo restano del gruppo', W.cnsRecord('T', scalda, 'tutti').condivisa, 'Sì');
+  eq('ma non se le prendo solo per me', [W.cnsRecord('T', scalda, 'Anna').condivisa, W.cnsRecord('T', scalda, 'Anna').chi], ['', 'Anna']);
+  ok('già in lista: conta il nome, non le maiuscole', W.cnsInList([{cosa:'  parka imbottito LUNGO '}], 'Parka imbottito lungo'));
+});
+
 describe('modalità demo', ()=>{
   const db = leggi('DEMO_DB');
   ok('è attiva con ?demo', leggi('DEMO') === true);
