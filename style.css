@@ -301,6 +301,9 @@ label.form-label{font-size:.78rem;font-weight:600;color:var(--ink-soft);margin-b
 .cp-qta{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--stamp);
   background:rgba(209,98,42,.1);border-radius:5px;padding:0 .3rem;margin-left:.35rem}
 .cp-note{font-size:.75rem;color:var(--muted);margin-top:.05rem}
+/* nella valigia la nota è un promemoria, non deve pesare quanto il nome:
+   una riga e basta, il testo intero resta nel title e nella modifica */
+.cp-note-1{font-size:.72rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cp-tags{display:flex;gap:.25rem;flex-wrap:wrap;flex:none}
 .cp-who{font-size:.72rem;background:var(--ink-soft);color:var(--paper);border-radius:20px;padding:.05rem .5rem}
 .cp-who.me{background:var(--stamp)}
@@ -361,7 +364,8 @@ label.form-label{font-size:.78rem;font-weight:600;color:var(--ink-soft);margin-b
 .cns-voce:last-child{border-bottom:none}
 .cns-voce .cp-claim{margin-top:.1rem}
 .cns-main{flex:1;min-width:0}
-.cns-modelli{font-size:.8rem;color:var(--ink-soft);margin-top:.15rem}
+/* il capo è la cosa da leggere: nota e modelli d'esempio stanno sotto, in una riga sola e sottovoce */
+.cns-dett{font-size:.74rem;color:var(--muted);opacity:.85;margin-top:.1rem;line-height:1.35}
 .cns-in{flex:none;font-size:.78rem;color:var(--ok);font-weight:600;padding:.3rem .2rem;white-space:nowrap}
 .cns-outfit-name{font-family:'Fraunces',serif;font-weight:600;font-size:1rem}
 .cns-outfit-quando{font-size:.76rem;color:var(--muted);margin-bottom:.45rem}
